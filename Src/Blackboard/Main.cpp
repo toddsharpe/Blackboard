@@ -1,4 +1,5 @@
 #include "Blackboard.h"
+#include "CycleMetrics.h"
 #include <cstdint>
 
 void BlackboardOp(const BlackboardBuilder::Op op, const char* name, const TypeCode type)
@@ -66,5 +67,53 @@ int main(int argc, char** argv)
 		InputToken i(TypeCode::u8);
 		ASSERT(root.Get("Component.Ch1", i));
 		ASSERT(view.Get<uint8_t>(i) == 5);
+	}
+
+	//Cycle metrics
+	{
+		CycleMetrics metrics(100);
+		ASSERT(metrics.Register(root));
+		ASSERT(!CycleMetrics(0).Register(root.SubBuilder("Zero")));
+
+		Input<uint64_t> controlTime;
+		Input<uint32_t> skippedCycles;
+		Input<uint64_t> maxCycleTime;
+		ASSERT(root.Get("Cycle.ControlTime", controlTime));
+		ASSERT(root.Get("Cycle.SkippedCycles", skippedCycles));
+		ASSERT(root.Get("Cycle.MaxCycleTime", maxCycleTime));
+
+		//A cycle runs at the period its wakeup falls in.
+		metrics.Start(view, 103);
+		metrics.Stop(view, 130);
+		ASSERT(view[controlTime] == 100);
+		ASSERT(view[skippedCycles] == 0);
+		ASSERT(view[maxCycleTime] == 27);
+
+		//The next period skips nothing, and a shorter cycle leaves the max.
+		metrics.Start(view, 207);
+		metrics.Stop(view, 219);
+		ASSERT(view[controlTime] == 200);
+		ASSERT(view[skippedCycles] == 0);
+		ASSERT(view[maxCycleTime] == 27);
+
+		//Waking three periods on skips two, and a longer cycle raises the max.
+		metrics.Start(view, 512);
+		metrics.Stop(view, 560);
+		ASSERT(view[controlTime] == 500);
+		ASSERT(view[skippedCycles] == 2);
+		ASSERT(view[maxCycleTime] == 48);
+
+		//Waking again in the same period skips nothing.
+		metrics.Start(view, 590);
+		metrics.Stop(view, 595);
+		ASSERT(view[controlTime] == 500);
+		ASSERT(view[skippedCycles] == 2);
+
+		//Skips are a running total.
+		metrics.Start(view, 800);
+		metrics.Stop(view, 801);
+		ASSERT(view[controlTime] == 800);
+		ASSERT(view[skippedCycles] == 4);
+		ASSERT(view[maxCycleTime] == 48);
 	}
 }
