@@ -23,7 +23,7 @@ log=build/falcon/log
 vehicle=$gen/vehicle.json
 
 # Generate a program for each node, then build them side by side.
-python3 tools/vehicle2cpp.py "$manifest" $gen --namespace "${NAMESPACE:-falcon}"
+python3 tools/gen/vehicle2cpp.py "$manifest" $gen --namespace "${NAMESPACE:-falcon}"
 nodes="$(python3 -c "import json; print(' '.join(json.load(open('$vehicle'))['nodes']))")"
 mkdir -p $exe $log
 rm -f $log/*

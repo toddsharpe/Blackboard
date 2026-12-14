@@ -54,8 +54,8 @@ struct static_no_receipt_t
  * Static Share Receiver.
  *
  * The devices it receives are template arguments, one static_key_t each: the device's name on the blackboard and its
- * type. tools/share2h.py writes the list from a text file. A static blackboard can't be added to, so the devices must
- * already be on it.
+ * type. For a node of a vehicle, tools/gen/share2cpp.py writes the list from the share's file. A static blackboard
+ * can't be added to, so the devices must already be on it.
  *
  * Given the share's spec and where it comes from at init, each dispatch takes the frames waiting there, from a
  * StaticShareSender or a Control node, and updates the receipt. From a UDP endpoint it unpacks the ones that are the

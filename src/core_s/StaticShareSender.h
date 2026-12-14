@@ -41,7 +41,7 @@ struct static_gates_t
  * Static Share Sender.
  *
  * The devices it shares are template arguments, one static_key_t each: the device's name on the blackboard and its
- * type. tools/share2h.py writes the list from a text file.
+ * type. For a node of a vehicle, tools/gen/share2cpp.py writes the list from the share's file.
  *
  * Each dispatch packs one frame: a share_header_t, then the devices' values in list order, little endian, no padding.
  * Given the share's spec and where it goes at init, it sends the frame there, as a Control node would: to a UDP

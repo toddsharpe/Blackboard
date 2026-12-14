@@ -73,8 +73,8 @@ struct static_alarm_t
  * Static Alarms. The same rules as Alarms, and as Control's alarms.
  *
  * The alarms are template arguments, one static_alarm_t each, and every device they use is already a key of the
- * blackboard. tools/alarms2h.py writes the list from an alarms file, and tools/state2h.py adds the alarms' devices
- * to the blackboard.
+ * blackboard. For a node of a vehicle, tools/gen/alarms2cpp.py writes the list from the node's alarms file, and puts
+ * the alarms' devices on the node's blackboard.
  */
 template <typename T_Blackboard, typename... Alarms>
 class StaticAlarms
