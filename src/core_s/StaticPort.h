@@ -31,7 +31,7 @@
  * A token is the port it is made from. Making it checks the port: its type, and that an input is one the block can
  * only read and an output or a state one it can write.
  *
- * A block of a vehicle doesn't write its tokens out. tools/vehicle2cpp.py writes them from the block's file, the one
+ * A block of a vehicle doesn't write its tokens out. tools/gen/block2h.py writes them from the block's file, the one
  * place that says what the block takes, and the block's header includes them inside its class.
  */
 template <typename T, static_name_t Name>

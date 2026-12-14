@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Commands a node as an operator: sets devices on its blackboard, with the command frame Control's operators send.
 
-Reads the vehicle.json vehicle2cpp.py writes for the node's command endpoint and each device's type. A value is a
+Reads the vehicle.json tools/gen/vehicle2cpp.py writes for the node's command endpoint and each device's type. A value is a
 number, true or false, or a state's name for a device that holds a machine's state.
 
     python3 tools/command.py build/demo/gen/vehicle.json pyro1 seq.igniter.arm=true seq.igniter.fire=true

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Listens to one frame a node sends, a share or a telemetry, and prints its devices.
 
-Reads the vehicle.json vehicle2cpp.py writes for where the frame goes and what it holds.
+Reads the vehicle.json tools/gen/vehicle2cpp.py writes for where the frame goes and what it holds.
 
     python3 tools/listen.py build/demo/gen/vehicle.json fc1 fc_telemetry --every 10 --devices fc_gnc1.nav.altitude,fc_gnc1.nav.velocity
     python3 tools/listen.py build/demo/gen/vehicle.json pad1 pad_to_fc --frames 3
