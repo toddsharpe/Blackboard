@@ -1,0 +1,10 @@
+tumbling when_1
+	Nav.Rate gt 25.0 3
+	Nav.Rate lt -25.0 3
+
+falling when_all
+	Nav.Altitude lt Nav.Apogee 2
+
+armed_unhealthy when_all
+	Nav.Armed eq true 1
+	Nav.Healthy eq false 1

@@ -1,0 +1,3 @@
+Remote.Thrust f32
+Remote.Armed bool
+Remote.Count u32
