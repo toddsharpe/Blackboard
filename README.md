@@ -25,6 +25,7 @@ flowchart LR
 ./test.sh                               # the tests of both blackboards
 ./demo.sh                               # generate, build and fly the small rocket: arm it, launch it, check the flight
 ./falcon.sh                             # generate, build and fly the Falcon 9: start the countdown, check the flight
+./stress.sh                             # grow the Falcon 9 to twelve booster cores, 234 nodes, and fly that
 python3 tools/listen.py build/falcon/gen/vehicle.json m1 merlin_telemetry    # read one node's telemetry off the wire
 python3 tools/command.py build/falcon/gen/vehicle.json pad1 cmd.start=true   # command a node as an operator
 ```
@@ -84,6 +85,14 @@ ok      the booster landed: 2.18 m/s down, 0.20 m/s across, 0.22 degrees of tilt
 ok      the upper stage is in orbit: 1306.36 m/s at 4556.71 m, 212.29 kg left
 falcon passed
 ```
+
+`./stress.sh` flies the same rocket grown about ten times over, to see what holds. [tools/stress/grow.py](tools/stress/grow.py)
+writes the model into `build/stress/src_falcon` from `src_falcon`: the booster again for each of twelve cores, an
+upper-stage engine for each, and three more computers a core, which bring what the Falcon 9 has none of: nodes at 20,
+50 and 100 ms beside the 10 ms ones, a task, arrays in shares, and frames with a phase or a gate. That is 234 nodes,
+each its own program; every core must land and the upper stage reach orbit. `./stress.sh 2` grows it to two cores.
+The sim's blackboard holds every core, and g++ gives up on StaticBlackboard's check that no two keys share a name
+near 1,850 devices: fourteen cores build, and more need `CXXFLAGS=-fconstexpr-ops-limit=1000000000`.
 
 ## Invoking vehicle2cpp
 
@@ -512,4 +521,5 @@ See [docs/](docs) for a page on each part: the [vehicle](docs/Vehicle.md), a [no
 | [src_falcon/boards/](src_falcon/boards) | each kind of board, what its node reads and drives, and the link every one of them has to the sim |
 | [tools/gen/](tools/gen) | the generator, in Python: a converter per kind of YAML file, `node2cpp.py` and `vehicle2cpp.py` |
 | [tools/](tools) | `command.py` and `listen.py` |
-| [test.sh](test.sh), [demo.sh](demo.sh), [falcon.sh](falcon.sh) | the tests, and each vehicle's build and flight: the generator first, then an exe per node the manifest lists, into `build/<name>/exe` |
+| [tools/stress/](tools/stress) | what grows the Falcon 9 for `stress.sh`: `grow.py` makes the booster again for each core, `depth.py` adds each core's three computers, `sim.py` and `over/` make the sim fly them all |
+| [test.sh](test.sh), [demo.sh](demo.sh), [falcon.sh](falcon.sh), [stress.sh](stress.sh) | the tests, and each vehicle's build and flight: the generator first, then an exe per node the manifest lists, into `build/<name>/exe` |
