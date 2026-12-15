@@ -114,7 +114,7 @@ static_key_t<"alarm.tumbling_2_value2_ctrl", float, float{-TumbleRate}>,
 // ...
 ```
 
-The alarms are not code of their own. They are the template arguments of one object, each alarm and each condition by the names of its devices:
+The alarms are not code of their own. They are the template arguments of one object, named for the file, each alarm and each condition by the names of its devices:
 
 ```cpp
 //alarms: afts_alarms
@@ -126,8 +126,8 @@ static StaticAlarms<State,
 		static_condition_t<"nav.pitch", AlarmOp::lt, "alarm.off_course_1_value2", 10, "alarm.off_course_1_count">,
 		static_condition_t<"nav.pitch", AlarmOp::gt, "alarm.off_course_2_value2", 10, "alarm.off_course_2_count">>,
 	static_alarm_t<"alarm.falling", "alarm.falling_inhibit", "alarm.falling_alarmed", AlarmWhen::all,
-		static_condition_t<"nav.climb", AlarmOp::lt, "alarm.falling_1_value2", 20, "alarm.falling_1_count">>> alarms;
-static StaticWatch<State, "alarm.tumbling", "alarm.off_course", "alarm.falling"> watch;
+		static_condition_t<"nav.climb", AlarmOp::lt, "alarm.falling_1_value2", 20, "alarm.falling_1_count">>> alarms_afts_alarms;
+static StaticWatch<State, "alarm.tumbling", "alarm.off_course", "alarm.falling"> watch_alarms_afts_alarms;
 ```
 
 The class, `src/core_s/StaticAlarms.h`, is the three steps above. A condition compares two devices, which must hold the same type, and keeps its count:
@@ -174,8 +174,8 @@ struct mux_alarm_tumbling_1_value2_output_t
 	static constexpr static_port_t<float, "alarm.tumbling_1_value2"> Value = {};
 };
 
-alarms.dispatch(time);
-watch.dispatch(time);
+alarms_afts_alarms.dispatch(time);
+watch_alarms_afts_alarms.dispatch(time);
 mux_alarm_tumbling_1_value2.dispatch(time);
 ```
 

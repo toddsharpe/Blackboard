@@ -8,7 +8,7 @@ An alarm's values take the type of the device they are compared with, which a la
 So a node makes its alarms' code once every entry's devices are gathered.
 """
 
-from model import cpp, load
+from model import cpp, identifier, load
 
 
 def value_name(alarm, index, side):
@@ -87,8 +87,10 @@ def alarms(node, name):
             node.add_value(device, type_code, value)
     mux_objects, mux_inits, mux_runs = node.muxes(node.take())
 
+    # Named for the file, as a node may list more than one.
+    variable = f"alarms_{identifier(name)}"
     watched = "".join(f', "alarm.{alarm["name"]}"' for alarm in listed)
     node.includes.update(["core_s/StaticAlarms.h", "core_s/StaticWatch.h"])
-    objects = f"//alarms: {name}\nstatic StaticAlarms<" + ",\n".join(["State"] + alarm_arguments(listed)) + f"> alarms;\nstatic StaticWatch<State{watched}> watch;"
-    init = 'alarms.init(state) && watch.init(state, "' + node.name + '")'
-    return "\n\n".join([objects] + mux_objects), " && ".join([init] + mux_inits), "\n".join(["alarms.dispatch(time);", "watch.dispatch(time);"] + mux_runs)
+    objects = f"//alarms: {name}\nstatic StaticAlarms<" + ",\n".join(["State"] + alarm_arguments(listed)) + f"> {variable};\nstatic StaticWatch<State{watched}> watch_{variable};"
+    init = f'{variable}.init(state) && watch_{variable}.init(state, "{node.name}")'
+    return "\n\n".join([objects] + mux_objects), " && ".join([init] + mux_inits), "\n".join([f"{variable}.dispatch(time);", f"watch_{variable}.dispatch(time);"] + mux_runs)

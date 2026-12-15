@@ -26,7 +26,7 @@ The rest of `src/core` touches nothing: the CRC that hashes a device's name, lit
 1. Standard output is set to a line at a time, so what the node prints shows at once in a file or a pipe.
 2. The node's blackboard and each entry's object are static. The blackboard starts at zero, but for an alarm's limits.
 3. `init` runs on each entry in dispatch order, then on each task. Any failure prints `<node>: init failed` and ends the program with status 1.
-4. Then, forever: each entry's `dispatch` in order, then each task's.
+4. Then, forever: each entry's `dispatch` in order, then each task's, a pass at each multiple of its period that falls in the cycle.
 
 Nothing asks the loop to stop. A node runs until it is killed.
 
@@ -124,7 +124,9 @@ int main()
 		// ...
 		const nano_t time = state.get<"CycleTime">();
 		// ...
-		fc_ctrl::dispatch(time);
+		//fc_ctrl runs on its own period: a pass at each multiple of it that falls in this cycle, with that time.
+		for (nano_t pass = (time + fc_ctrl::period - 1) / fc_ctrl::period * fc_ctrl::period; pass < time + period; pass += fc_ctrl::period)
+			fc_ctrl::dispatch(pass);
 	}
 }
 ```

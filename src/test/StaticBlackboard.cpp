@@ -3,6 +3,7 @@
 #include "core_s/StaticBlackboard.h"
 #include "core_s/StaticCmdReceiver.h"
 #include "core_s/StaticPort.h"
+#include "core_s/StaticSchedule.h"
 #include "core_s/StaticShareReceiver.h"
 #include "core_s/StaticShareSender.h"
 #include "core_s/StaticStateMachine.h"
@@ -192,6 +193,18 @@ static_assert(static_param<float>(climb_params_t::Step) == 2.0f);
 static_assert(static_element_id("Tank.Level", 0) == blackboard_id("Tank.Level[0]"));
 static_assert(static_element_id("Tank.Level", 12) == blackboard_id("Tank.Level[12]"));
 static_assert(static_array_t<"Tank.Level", float, 3>::ids[2] == blackboard_id("Tank.Level[2]"));
+
+// Two keys of one name are told apart from keys that only look alike, wherever in the list they stand.
+static_assert(static_keys_unique<static_key_t<"A", bool>, static_key_t<"B", bool>, static_array_t<"C", float, 3>>());
+static_assert(!static_keys_unique<static_key_t<"A", bool>, static_key_t<"B", bool>, static_key_t<"A", float>>());
+static_assert(!static_keys_unique<static_key_t<"C[1]", bool>, static_key_t<"B", bool>, static_array_t<"C", float, 3>>());
+
+// A frame every 40, 10 into it, on a cycle of 10: due on its instant and on no other cycle.
+static_assert(!static_schedule_t<10, 40, 10>::due(40) && static_schedule_t<10, 40, 10>::due(50));
+static_assert(!static_schedule_t<10, 40, 10>::due(60) && static_schedule_t<10, 40, 10>::due(90));
+
+// Its receiver takes it as often, at the start of each period.
+static_assert(static_schedule_t<10, 40, 0>::due(40) && !static_schedule_t<10, 40, 0>::due(50) && static_schedule_t<10, 40, 0>::due(80));
 
 bool static_blackboard_tests()
 {
@@ -396,6 +409,23 @@ bool static_blackboard_tests()
 		receiver.dispatch(1);
 		UT_ASSERT(blackboard.get<"Mock.Device">() == 5);
 		UT_ASSERT(blackboard.get<"Remote.Count">() == 1);
+	}
+
+	// Cmd Receiver, a device that holds an enum: a value the enum has is taken, and one past its last is refused.
+	{
+		static constexpr static_limit_t six[] = { { blackboard_id("Remote.Count"), 1 }, { blackboard_id("Mock.Device"), 6 } };
+		static constexpr static_limit_t five[] = { { blackboard_id("Mock.Device"), 5 } };
+		blackboard.set<"Mock.Device">(1);
+
+		StaticCmdReceiver<TestState> receiver;
+		UT_ASSERT(receiver.init(blackboard, six, std::size(six)));
+		receiver.dispatch(0);
+		UT_ASSERT(blackboard.get<"Mock.Device">() == 5);
+
+		blackboard.set<"Mock.Device">(1);
+		UT_ASSERT(receiver.init(blackboard, five, std::size(five)));
+		receiver.dispatch(0);
+		UT_ASSERT(blackboard.get<"Mock.Device">() == 1);
 	}
 
 	// Cmd Receiver, no such device: nothing happens.

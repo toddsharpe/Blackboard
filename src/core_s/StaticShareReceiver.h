@@ -15,8 +15,7 @@
  *   Time       the receiver's cycle time when it last took one
  *   Stamp      the sender's cycle time in that frame
  *   Connected  true from taking a frame until a period passes with none
- *   Rejected   frames that arrived but weren't this share; left out for a share through shared memory, where
- *              nothing else can arrive
+ *   Rejected   frames that arrived but weren't this share; leave it out to keep no count
  */
 template <static_name_t Count, static_name_t Time, static_name_t Stamp, static_name_t Connected, static_name_t Rejected = "">
 struct static_receipt_t
@@ -88,6 +87,7 @@ public:
 
 	bool init(T_Blackboard& blackboard, const Udp::endpoint_t& endpoint, const share_spec_t& spec, const nano_t period)
 	{
+		static_assert(frame_size <= Udp::max_size, "StaticShareReceiver: a frame is more than a datagram carries");
 		this->blackboard = &blackboard;
 		this->period = period;
 		return link.init(endpoint, spec, frame_size);

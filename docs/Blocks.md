@@ -37,12 +37,12 @@ Binding rules:
 
 - **A port left unbound** uses the device with the port's own name. A port named `nav.pitch` reads or writes the node's `nav.pitch`.
 - **An output** is bound to a device's name. That puts the device on the node's blackboard.
-- **An input** is bound to a device, one value of an array device (`imu.accel[2]`), or a value. A value is a number, `true` or `false`, or a constant. An input bound to a value is no device at all: it reads as that value.
+- **An input** is bound to a device, one value of an array device (`imu.accel[2]`), or a value. A value is a number, `true` or `false`, a constant, or arithmetic on them such as `-GimbalLimit`: whatever is not written as a name. An input bound to a value is no device at all: it reads as that value.
 - **A list input** is bound to a list of devices.
 - **A param** is bound to a value: a number, a constant, or arithmetic on them. The name `period` is the node's own period. A param with no default must be bound, or the block finds no such param and does not compile.
 - **State** is not bound. Each instance gets a device of its own for it, `<instance>.<name>`.
 
-The manifest can change an instance's binds for one physical node, under `overrides:`.
+The manifest can change an instance's binds for one physical node, under `overrides:`. An entry there names a block instance of the node itself. One that names no block of the node, or a block of one of its tasks, is refused, as it would change nothing.
 
 ### What you write
 
@@ -66,7 +66,7 @@ A block whose file has no header beside it does not run. Its outputs still go on
 
 ### What is checked
 
-Nothing is checked by the generator. The compiler refuses:
+The generator refuses an output or a state that another entry of the node already writes, and names both entries. The compiler refuses the rest:
 
 | A mistake | What refuses it |
 |---|---|

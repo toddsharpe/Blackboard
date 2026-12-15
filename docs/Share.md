@@ -14,7 +14,7 @@ The file is `<name>_share.yaml`, in `share/` when it crosses nodes or in `nodes/
 |---|---|
 | `name` | the share's name |
 | `imports` | the types and enums its devices use; not consulted here |
-| `period` | how often it goes, in nanoseconds |
+| `period` | how often it goes and is taken, in nanoseconds |
 | `phase` | the offset within the period at which it goes; zero when left out |
 | `link` | a second route between the same two nodes, such as a radio |
 | `gates` | bool devices of the sender; the share goes only while all are true |
@@ -34,6 +34,8 @@ The file is `<name>_share.yaml`, in `share/` when it crosses nodes or in `nodes/
 
 A share goes on the service named for its two ends: `<sender>_to_<receiver>`, with `_<link>` added when the share names one. That service must be declared, or the node names a service that is not there and does not compile. Between a node and its task it is `shared: true`; between two nodes on one computer it may be.
 
+A service carries one share. Its receiver reads two frames a period, and another share's would be among them, so the generator refuses a node that sends or receives two shares through one service. A second share between the same two nodes names a `link`.
+
 ### What the receiver gets
 
 - **The devices**, named with the sender in front: s1_fc reads m1's `engine.current_state` as `m1.engine.current_state`. Between a node and its task the names are unchanged. A node can pass a device on: s1_fc sends `s1_gnc.guide.throttle` to each engine, which reads it as `s1_fc.s1_gnc.guide.throttle`. What a node receives is its to write, so each goes on its blackboard.
@@ -46,11 +48,13 @@ A share goes on the service named for its two ends: `<sender>_to_<receiver>`, wi
 | `stamp` | the sender's cycle time in that frame |
 | `connected` | true from taking a frame until a period passes with none |
 
-- **`rx.rejected`**, which counts frames that arrived on the service but were not this share. Only a socket can bring one, so a share through shared memory has no such count.
+- **`rx.rejected`**, which counts frames that arrived on the service but were not this share. On a socket that is any other datagram; in shared memory it is a frame another build of the sender wrote, whose schema is not this one.
 
-Two nodes with the same period run on their own clocks, so a receiver sometimes runs twice between two frames and `connected` drops for a cycle. Both vehicles judge a link with the `Fresh` block, which asks for a frame within a set time.
+The two ends run on their own clocks, so a receiver sometimes runs twice between two frames and `connected` drops for a period. Both vehicles judge a link with the `Fresh` block, which asks for a frame within a set time.
 
 ### What each end does each cycle
+
+Both ends run once in the share's period, whatever the periods of their nodes: the sender at the share's phase, the receiver at the period's start.
 
 The sender:
 
@@ -61,18 +65,19 @@ The sender:
 
 The receiver:
 
-1. Reads up to two frames.
-2. Rejects a frame whose length, sender or schema hash is not this share's.
-3. Copies each device of the newest frame that is the share's into its own, and notes the sender's timestamp.
-4. Updates the receipt.
+1. Returns unless a period has begun: `time % period == 0`.
+2. Reads up to two frames.
+3. Rejects a frame whose length, sender or schema hash is not this share's.
+4. Copies each device of the newest frame that is the share's into its own, and notes the sender's timestamp.
+5. Updates the receipt.
 
-A period and a phase must be whole numbers of the node's cycles, or the node does not compile. Control puts a frame's bools after its other devices, and its files list them last, so the order here is the same. A `share_tx` should stand after the blocks that write its devices; placed before one it sends last cycle's value, and nothing here says so. Nothing limits a frame's size either: the largest of the two vehicles is 334 bytes.
+A period must be a whole number of each node's cycles, and a phase of the sender's, or the node does not compile: a share cannot go more often than either of its nodes runs. A frame due on a cycle the node skips is not sent, and a receiver that skips the cycle it was due on takes the frame a period later. Control puts a frame's bools after its other devices, and its files list them last, so the order here is the same. A `share_tx` should stand after the blocks that write its devices; placed before one it sends last cycle's value, and nothing here says so. A frame that goes through a socket must fit one datagram, 65,507 bytes, or its node does not compile; the largest of the two vehicles is 334 bytes.
 
 ### Shared memory
 
 A share's file does not name its service, so it does not say which kind it rides. The service does: an endpoint or the name of shared memory, and a share's sender and receiver take either at `init`.
 
-On a `shared: true` service there is no socket. Each end opens a triple buffer by the service's name. On Linux that maps a named shared memory object, so the two ends may be two programs. The sender packs the same frame into the buffer's back slot and publishes it; the receiver takes the newest slot and unpacks it. A receiver's `init` also takes once, to drop a frame left from an earlier run.
+On a `shared: true` service there is no socket. Each end opens a triple buffer by the service's name. On Linux that maps a named shared memory object, so the two ends may be two programs. The sender packs the same frame into the buffer's back slot and publishes it; the receiver takes the newest slot and unpacks it when its header is the share's. A receiver's `init` also takes once, to drop a frame left from an earlier run.
 
 ## Implementation
 
@@ -143,7 +148,7 @@ size_t pack(uint8_t* const buffer) const
 }
 ```
 
-The receiver is an object of `StaticShareReceiver`: the receipt's devices, then the share's, each under the sender's name. `s1_fc` has nine, one for each Merlin:
+The receiver is an object of `StaticShareReceiver`: the receipt's devices, then the share's, each under the sender's name. It runs on the cycles a period of the share's begins. `s1_fc` has nine, one for each Merlin:
 
 ```cpp
 // build/falcon/gen/s1_fc.cpp
@@ -157,6 +162,12 @@ static StaticShareReceiver<State,
 
 ok = ok && rx_m1_merlin_to_boost.init(state, Service::m1_to_s1_fc, spec_m1_merlin_to_boost, 10'000'000);
 ok = ok && rx_m2_merlin_to_boost.init(state, Service::m2_to_s1_fc, spec_m2_merlin_to_boost, 10'000'000);
+// ...
+
+if (static_schedule_t<period, 10'000'000, 0>::due(time))
+	rx_m1_merlin_to_boost.dispatch(time);
+if (static_schedule_t<period, 10'000'000, 0>::due(time))
+	rx_m2_merlin_to_boost.dispatch(time);
 // ...
 ```
 
@@ -196,11 +207,14 @@ Taking the frames is the link's, in `src/core/ShareLink.cpp`, and it is in a pro
 ```cpp
 ShareLink::taken_t ShareLink::Receiver::take(uint8_t* const buffer)
 {
-	//Nothing else can arrive through shared memory, so the newest frame there is the share's.
+	//Only the newest frame waits in shared memory. It is the share's unless another build of the sender wrote it.
 	if (shared.is_open())
 	{
 		if (!shared.take())
 			return { nullptr, 0, 0 };
+
+		if (!share_header_t::matches(shared.front(), spec))
+			return { nullptr, 0, 1 };
 
 		return { shared.front(), share_header_t::stamp(shared.front()), 0 };
 	}
@@ -238,7 +252,7 @@ inline constexpr char s1_fc_to_s1_gnc[] = "falcon.s1_fc_to_s1_gnc";
 // build/falcon/gen/s1_gnc.cpp
 //share_rx: boost_fc_to_gnc from s1_fc
 static StaticShareReceiver<State,
-	static_receipt_t<"rx.s1_fc.boost_fc_to_gnc.count", "rx.s1_fc.boost_fc_to_gnc.time", "rx.s1_fc.boost_fc_to_gnc.stamp", "rx.s1_fc.boost_fc_to_gnc.connected">,
+	static_receipt_t<"rx.s1_fc.boost_fc_to_gnc.count", "rx.s1_fc.boost_fc_to_gnc.time", "rx.s1_fc.boost_fc_to_gnc.stamp", "rx.s1_fc.boost_fc_to_gnc.connected", "rx.rejected">,
 	static_key_t<"s1_fc.flight.enabled.ascent", bool>,
 	// ...
 	static_key_t<"s1_fc.flight.enabled.landing", bool>> rx_s1_fc_boost_fc_to_gnc;

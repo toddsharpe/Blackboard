@@ -46,7 +46,7 @@ What only reads puts nothing there: a share the node sends, a telemetry, a gate,
 
 A device is reached by its name, `state.get<"chamber.pressure">()`, which is resolved as the node compiles, or by the hash of its name, the CRC-32, which is how a command finds it as the node runs. A device that is an array is one key, its values side by side, and each value is still a device of its own under the array's name and its index, `fin.position[1]`.
 
-A block reads a device by name, and reads whatever is there: a device written earlier in the dispatch holds this cycle's value, and one written later holds last cycle's. Control makes a block that reads a later device say so with `prev: true`; that is not read here, and neither is it checked that a device has one writer.
+A block reads a device by name, and reads whatever is there: a device written earlier in the dispatch holds this cycle's value, and one written later holds last cycle's. Control makes a block that reads a later device say so with `prev: true`; that is not read here. A device has one writer: the generator refuses a node two of whose entries write the same device, and names both. The one device every receiver of a node writes is `rx.rejected`, its count of frames that weren't what they were taken for.
 
 All devices start at zero, but for a value an alarm compares against, which starts as the model writes it.
 
@@ -69,9 +69,12 @@ A task is a second dispatch that belongs to a node, with its own period and its 
 
 - It is listed in the node's `tasks:` and its file sits in `nodes/<node>/task/`.
 - It exchanges devices with its node only through shares, over shared memory, and the devices keep their names unchanged.
-- It has no `Cycle` block. It is written into its node's program, in a namespace of its name, and the node's `main` runs it once after each of the node's cycles, with the node's cycle time.
+- It has no `Cycle` block, and the generator refuses one. It is written into its node's program, in a namespace of its name, and the node's `main` runs it after each of the node's cycles.
+- It runs on its own period, and the node's `main` is all that says when: after each cycle, a loop there makes a pass at each multiple of the task's period that falls in the cycle, with that time. A task faster than its node makes several passes a cycle, and a slower one a pass on the cycles its period falls in. No class dispatches a task.
+- The passes of a faster task run back to back, not spread over the cycle: its blocks compute at the task's rate, on what the node sent it that cycle. A cycle the node skips takes its passes with it.
+- A machine it runs has enums of the task's own, `fc_ctrl.loop_State`, and the manifest's `overrides:` do not reach its blocks.
 
-The rocket in `src_demo` has one task, `fc_ctrl`, its flight computer's control loop. The Falcon 9 has none: each stage's guidance is a node of its own, a second program on the flight computer.
+The rocket in `src_demo` has one task, `fc_ctrl`, its flight computer's control loop, which runs ten passes of a millisecond after each of the flight computer's ten-millisecond cycles. The Falcon 9 has none: each stage's guidance is a node of its own, a second program on the flight computer.
 
 ## Implementation
 
@@ -191,7 +194,7 @@ int main()
 	bool ok = true;
 	ok = ok && block_Cycle.init(state);
 	// ...
-	ok = ok && commands.init(state, Service::cmd_merlin, "m1");
+	ok = ok && commands.init(state, Service::cmd_merlin, "m1", command_limits, std::size(command_limits));
 	ok = ok && rx_s1_fc_boost_to_merlin.init(state, Service::s1_fc_to_m1, spec_s1_fc_boost_to_merlin, 10'000'000);
 	// ...
 	if (!ok)
@@ -206,7 +209,8 @@ int main()
 		// ...
 		const nano_t time = state.get<"CycleTime">();
 		commands.dispatch(time);
-		rx_s1_fc_boost_to_merlin.dispatch(time);
+		if (static_schedule_t<period, 10'000'000, 0>::due(time))
+			rx_s1_fc_boost_to_merlin.dispatch(time);
 		machine_engine.dispatch(time);
 		watch_engine.dispatch(time);
 		mux_engine_ready.dispatch(time);

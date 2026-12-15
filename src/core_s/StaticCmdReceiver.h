@@ -9,6 +9,13 @@
 #include <cmath>
 #include <cstring>
 
+//An enum device and how many values it has, the first of them zero.
+struct static_limit_t
+{
+	BlackboardID id;
+	uint32_t count;
+};
+
 /*
  * Static Cmd Receiver.
  *
@@ -26,7 +33,11 @@
  * that isn't a number, is refused. Valid and Invalid name the u32 devices that count the node's own commands, taken and
  * refused, and Rejected the one that counts frames that weren't commands at all; leave them out to keep no count.
  *
- * With no endpoint, each dispatch takes one mock command.
+ * A device that holds an enum is a u32 on the blackboard, which would take any number. Given the node's enum devices
+ * at init, each with how many values it has, a command for one is refused any other value: a machine put in a state
+ * it doesn't have would have no way out of it.
+ *
+ * With no endpoint, each dispatch takes one mock command, refused the same way.
  */
 template <typename T_Blackboard, static_name_t Valid = "", static_name_t Invalid = "", static_name_t Rejected = "">
 class StaticCmdReceiver
@@ -35,20 +46,26 @@ public:
 	constexpr StaticCmdReceiver() :
 		blackboard(),
 		node(),
+		limits(),
+		limit_count(),
 		receiver()
 	{
 
 	}
 
-	bool init(T_Blackboard& blackboard)
+	bool init(T_Blackboard& blackboard, const static_limit_t* const limits = nullptr, const size_t limit_count = 0)
 	{
 		this->blackboard = &blackboard;
+		this->limits = limits;
+		this->limit_count = limit_count;
 		return true;
 	}
 
-	bool init(T_Blackboard& blackboard, const Udp::endpoint_t& endpoint, const char* const node)
+	bool init(T_Blackboard& blackboard, const Udp::endpoint_t& endpoint, const char* const node, const static_limit_t* const limits = nullptr, const size_t limit_count = 0)
 	{
 		this->blackboard = &blackboard;
+		this->limits = limits;
+		this->limit_count = limit_count;
 		for (size_t i = 0; i < node_size; i++)
 			this->node[i] = '\0';
 		for (size_t i = 0; i < node_size && node[i] != '\0'; i++)
@@ -71,7 +88,9 @@ public:
 			const BlackboardID device_hash = blackboard_id("Mock.Device");
 			const uint32_t value = 5;
 
-			set(type_code, device_hash, mock_value_t{ value });
+			const mock_value_t mock = { value };
+			if (within(type_code, device_hash, mock))
+				set(type_code, device_hash, mock);
 			return;
 		}
 
@@ -149,7 +168,23 @@ private:
 		const uint8_t type = buffer[20];
 		const TypeCode type_code = static_cast<TypeCode>(type);
 		const frame_value_t value = { buffer + 24 };
-		count(type <= static_cast<uint8_t>(TypeCode::f64) && value.is_number(type_code) && set(type_code, device, value));
+		count(type <= static_cast<uint8_t>(TypeCode::f64) && value.is_number(type_code) && within(type_code, device, value) && set(type_code, device, value));
+	}
+
+	//Whether the value is one the device has, when the device is one of the enums given at init.
+	template <typename T_Value>
+	bool within(const TypeCode type_code, const BlackboardID device, const T_Value& value) const
+	{
+		if (type_code != TypeCode::u32)
+			return true;
+
+		for (size_t i = 0; i < limit_count; i++)
+		{
+			if (limits[i].id == device)
+				return value.template as<uint32_t>() < limits[i].count;
+		}
+
+		return true;
 	}
 
 	void count(const bool valid)
@@ -203,5 +238,7 @@ private:
 
 	T_Blackboard* blackboard;
 	char node[node_size + 1];
+	const static_limit_t* limits;
+	size_t limit_count;
 	Udp::Receiver receiver;
 };

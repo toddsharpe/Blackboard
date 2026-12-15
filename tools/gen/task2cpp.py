@@ -1,9 +1,9 @@
 """Turns a node's task, <task>_task.yaml, into its part of the node's program.
 
-A task is a second dispatch that belongs to a node, with a blackboard of its own. Its file is read as a node's is, by
-node2cpp.py. Its code goes into its node's program, in a namespace of its name, with an init and a dispatch the node's
-main calls: it runs once after each of the node's cycles. It and its node exchange devices only through shares, which
-keep their names unchanged.
+A task is a second dispatch that belongs to a node, with a blackboard and a period of its own. Its file is read as a
+node's is, by node2cpp.py. Its code goes into its node's program, in a namespace of its name, with an init and a
+dispatch. The node's main runs it after each of the node's cycles, a pass at each multiple of its period that falls in
+the cycle: see node2cpp.py. It and its node exchange devices only through shares, which keep their names unchanged.
 """
 
 from model import identifier, load
@@ -29,7 +29,7 @@ def code(task):
         f"\treturn ok;\n"
         f"}}\n"
         f"\n"
-        f"//One pass of the task. The time is its node's cycle time.\n"
+        f"//One pass of the task, at the time the pass stands for.\n"
         f"static void dispatch(const nano_t time)\n"
         f"{{\n"
         f"{runs}\n"
@@ -37,7 +37,7 @@ def code(task):
     )
     indented = "\n".join("\t" + line if line else line for line in text.rstrip("\n").split("\n"))
     return (
-        f"//task: {task.name}, of {task.parent.name}. {len(task.state)} devices on a blackboard of its own. It runs once after each of the\n"
-        f"//node's cycles, and exchanges devices with the node only through shares.\n"
+        f"//task: {task.name}, of {task.parent.name}. {len(task.state)} devices on a blackboard of its own. It runs after each of the node's\n"
+        f"//cycles, on its own period, and exchanges devices with the node only through shares.\n"
         f"namespace {identifier(task.name)}\n{{\n{indented}\n}}\n"
     )

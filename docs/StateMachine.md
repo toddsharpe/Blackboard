@@ -43,7 +43,7 @@ All sit under the machine's name, as `engine.current_state`.
 | each output | as declared |
 | `current_phase`, `enabled.<Name>` | only when the machine has phases |
 
-A state, a command and a phase are each a `u32` on the blackboard, numbered as Control numbers them, and the machine's enums name the numbers.
+A state, a command and a phase are each a `u32` on the blackboard, numbered as Control numbers them, and the machine's enums name the numbers. States are numbered as listed. Commands are `NoCmd`, then each trigger's, then each timeout's, in the order the states' transitions first name them. Phases are `None`, then each in the order the states are first in them.
 
 ### Each cycle
 
@@ -67,7 +67,7 @@ Two consequences:
 
 ### Checks
 
-The compiler refuses a transition to a state the machine doesn't have, a set of an output it doesn't declare, a trigger on a device that isn't there, and a step whose time is not a whole number of the node's cycles. Control also fails a build when a transition's command has nothing to raise it, or a timeout raises a command its state has no transition for; those are not checked here.
+The compiler refuses a transition to a state the machine doesn't have, a set of an output it doesn't declare, a trigger on a device that isn't there, and a step whose time is not a whole number of the node's cycles. A transition on a command that no trigger and no timeout raises does not compile either: the command is no member of the machine's enum. Control also fails a build when a timeout raises a command its state has no transition for; that is not checked here.
 
 ## Implementation
 
@@ -257,7 +257,7 @@ phases:
 // build/falcon/gen/s1_fc.cpp, the last of flight_machine's fields
 [](State& b, const uint32_t state)
 {
-	const uint32_t phase = flight_phases[state];
+	const uint32_t phase = state < std::size(flight_phases) ? flight_phases[state] : uint32_t(boost_fc::flight_Phase::None);
 	b.set<"flight.current_phase">(phase);
 	b.set<"flight.enabled.ascent">(phase == uint32_t(boost_fc::flight_Phase::Ascent));
 	b.set<"flight.enabled.flip">(phase == uint32_t(boost_fc::flight_Phase::Flip));

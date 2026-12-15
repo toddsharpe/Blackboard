@@ -43,7 +43,7 @@ ENUM = re.compile(r"^(\w+)\.(\w+)_(State|Phase|Command)$")
 ARRAY = re.compile(r"^(.+)\[(\d*)\]$")
 CONDITION = re.compile(r"^(\S+)\s*(==|!=|<=|>=|<|>)\s*(.+)$")
 DEVICE = re.compile(r"^[A-Za-z_]\w*(\.[A-Za-z_]\w*)+(\[\d+\])?$")
-VALUE = re.compile(r"^([-+]?[\d.].*|true|false)$")
+NAME = re.compile(r"^[A-Za-z_]\w*(\.\w+)*(\[\d+\])?$")
 OPS = {"==": "eq", "!=": "ne", "<": "lt", "<=": "lte", ">": "gt", ">=": "gte"}
 TYPE_SIZES = {"bool": 1, "u8": 1, "u16": 2, "u32": 4, "u64": 8, "i8": 1, "i16": 2, "i32": 4, "i64": 8, "f32": 4, "f64": 8}
 

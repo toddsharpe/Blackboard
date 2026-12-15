@@ -9,21 +9,6 @@
 #include "core/time.h"
 
 /*
- * Static Schedule. When a frame is due: every Period, Phase into it, on a node whose cycle is Cycle long.
- */
-template <nano_t Cycle, nano_t Period, nano_t Phase>
-struct static_schedule_t
-{
-	static_assert(Cycle > 0 && Period > 0 && Period % Cycle == 0, "StaticShareSender: a frame's period isn't a whole number of the node's cycles");
-	static_assert(Phase >= 0 && Phase < Period && Phase % Cycle == 0, "StaticShareSender: a frame's phase isn't a cycle within its period");
-
-	static constexpr bool due(const nano_t time)
-	{
-		return time % Period == Phase;
-	}
-};
-
-/*
  * Static Gates. The bool devices that must all be true for a frame to go.
  */
 template <static_name_t... Names>
@@ -72,6 +57,7 @@ public:
 
 	bool init(const T_Blackboard& blackboard, const Udp::endpoint_t& endpoint, const share_spec_t& spec, const nano_t period)
 	{
+		static_assert(frame_size <= Udp::max_size, "StaticShareSender: a frame is more than a datagram carries");
 		this->blackboard = &blackboard;
 		return link.init(endpoint, spec, period);
 	}
