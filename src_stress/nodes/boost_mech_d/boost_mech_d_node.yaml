@@ -1,0 +1,16 @@
+name: boost_mech_d
+period: 10_000_000
+dispatch:
+  - block: Cycle
+    bind:
+      Period: period
+  - commands: boost_mech_d_commands
+  - share_rx: { node: d_fc, share: boost_to_mech_d }
+  - machine: mech
+  - block: MechRead
+  - block: MechWrite
+    bind:
+      Separate: mech.separate
+      Legs: mech.legs
+  - share_tx: { node: d_fc, share: mech_to_boost_d }
+  - telemetry: boost_mech_d_telemetry

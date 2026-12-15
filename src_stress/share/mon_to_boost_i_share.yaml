@@ -1,0 +1,12 @@
+name: mon_to_boost_i
+imports:
+  - boost_mon_i_node
+period: 50_000_000
+devices:
+  - { name: watch.current_state, type: boost_mon_i.watch_State }
+  - { name: watch.active, type: bool }
+  - { name: mon.pressure, type: "f32[9]" }
+  - { name: mon.min, type: f32 }
+  - { name: mon.max, type: f32 }
+  - { name: mon.mean, type: f32 }
+  - { name: mon.oldest, type: i64 }

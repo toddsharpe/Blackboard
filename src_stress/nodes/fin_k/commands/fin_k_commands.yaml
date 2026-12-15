@@ -1,0 +1,4 @@
+name: fin_k_commands
+imports:
+  - services_svc
+service: cmd_fin_k

@@ -1,0 +1,11 @@
+name: boost_pwr_j_alarms
+imports:
+  - falcon_const
+alarms:
+  - name: bus_low
+    when_all:
+      - { value1: bus.internal, op: eq, value2: true, persistence: 1 }
+      - { value1: bat.voltage, op: lt, value2: BusLow, persistence: 5 }
+  - name: fc_link_lost
+    when_all:
+      - { value1: comms.fc, op: eq, value2: false, persistence: 10 }

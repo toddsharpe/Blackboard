@@ -1,0 +1,40 @@
+name: boost_rec_g_telemetry
+imports:
+  - services_svc
+  - falcon_const
+  - boost_rec_g_node
+period: TelemetryPeriod
+service: telem_general
+devices:
+  - { name: record.current_state, type: boost_rec_g.record_State }
+  - { name: CycleTime, type: i64 }
+  - { name: CycleTime_ctrl, type: i64 }
+  - { name: CycleTime_operator, type: i64 }
+  - { name: SkippedCycles, type: u32 }
+  - { name: SkippedCycles_ctrl, type: u32 }
+  - { name: SkippedCycles_operator, type: u32 }
+  - { name: Latency, type: i64 }
+  - { name: Latency_ctrl, type: i64 }
+  - { name: Latency_operator, type: i64 }
+  - { name: record.active, type: bool }
+  - { name: record.active_ctrl, type: bool }
+  - { name: record.active_operator, type: bool }
+  - { name: record.active_override, type: bool }
+  - { name: log.frames, type: u32 }
+  - { name: log.frames_ctrl, type: u32 }
+  - { name: log.frames_operator, type: u32 }
+  - { name: log.frames_override, type: bool }
+  - { name: comms.mon, type: bool }
+  - { name: comms.mon_ctrl, type: bool }
+  - { name: comms.mon_operator, type: bool }
+  - { name: comms.mon_override, type: bool }
+  - { name: comms.pwr, type: bool }
+  - { name: comms.pwr_ctrl, type: bool }
+  - { name: comms.pwr_operator, type: bool }
+  - { name: comms.pwr_override, type: bool }
+  - { name: rx.g_fc.boost_to_rec_g.count, type: u32 }
+  - { name: rx.g_fc.boost_to_rec_g.connected, type: bool }
+  - { name: rx.g_mon.mon_to_rec_g.count, type: u32 }
+  - { name: rx.g_mon.mon_to_rec_g.connected, type: bool }
+  - { name: rx.g_pwr.pwr_to_rec_g.count, type: u32 }
+  - { name: rx.g_pwr.pwr_to_rec_g.connected, type: bool }

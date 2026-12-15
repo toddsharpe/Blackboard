@@ -1,0 +1,384 @@
+vehicle: falcon9
+nodes:
+  - { node: pad, name: pad1 }
+  - { node: boost_fc_a, name: a_fc }
+  - { node: boost_gnc_a, name: a_gnc }
+  - node: merlin_a
+    name: am1
+    overrides:
+      RunCommand:
+        In: a_fc.flight.engines.center
+  - node: merlin_a
+    name: am2
+    overrides:
+      RunCommand:
+        In: a_fc.flight.engines.inner
+  - node: merlin_a
+    name: am3
+    overrides:
+      RunCommand:
+        In: a_fc.flight.engines.inner
+  - { node: merlin_a, name: am4 }
+  - { node: merlin_a, name: am5 }
+  - { node: merlin_a, name: am6 }
+  - { node: merlin_a, name: am7 }
+  - { node: merlin_a, name: am8 }
+  - { node: merlin_a, name: am9 }
+  - { node: fin_a, name: afin1 }
+  - { node: fin_a, name: afin2 }
+  - { node: boost_mech_a, name: a_mech }
+  - { node: afts, name: a_afts }
+  - { node: boost_mon_a, name: a_mon }
+  - { node: boost_pwr_a, name: a_pwr }
+  - { node: boost_rec_a, name: a_rec }
+  - { node: boost_fc_b, name: b_fc }
+  - { node: boost_gnc_b, name: b_gnc }
+  - node: merlin_b
+    name: bm1
+    overrides:
+      RunCommand:
+        In: b_fc.flight.engines.center
+  - node: merlin_b
+    name: bm2
+    overrides:
+      RunCommand:
+        In: b_fc.flight.engines.inner
+  - node: merlin_b
+    name: bm3
+    overrides:
+      RunCommand:
+        In: b_fc.flight.engines.inner
+  - { node: merlin_b, name: bm4 }
+  - { node: merlin_b, name: bm5 }
+  - { node: merlin_b, name: bm6 }
+  - { node: merlin_b, name: bm7 }
+  - { node: merlin_b, name: bm8 }
+  - { node: merlin_b, name: bm9 }
+  - { node: fin_b, name: bfin1 }
+  - { node: fin_b, name: bfin2 }
+  - { node: boost_mech_b, name: b_mech }
+  - { node: afts, name: b_afts }
+  - { node: boost_mon_b, name: b_mon }
+  - { node: boost_pwr_b, name: b_pwr }
+  - { node: boost_rec_b, name: b_rec }
+  - { node: boost_fc_c, name: c_fc }
+  - { node: boost_gnc_c, name: c_gnc }
+  - node: merlin_c
+    name: cm1
+    overrides:
+      RunCommand:
+        In: c_fc.flight.engines.center
+  - node: merlin_c
+    name: cm2
+    overrides:
+      RunCommand:
+        In: c_fc.flight.engines.inner
+  - node: merlin_c
+    name: cm3
+    overrides:
+      RunCommand:
+        In: c_fc.flight.engines.inner
+  - { node: merlin_c, name: cm4 }
+  - { node: merlin_c, name: cm5 }
+  - { node: merlin_c, name: cm6 }
+  - { node: merlin_c, name: cm7 }
+  - { node: merlin_c, name: cm8 }
+  - { node: merlin_c, name: cm9 }
+  - { node: fin_c, name: cfin1 }
+  - { node: fin_c, name: cfin2 }
+  - { node: boost_mech_c, name: c_mech }
+  - { node: afts, name: c_afts }
+  - { node: boost_mon_c, name: c_mon }
+  - { node: boost_pwr_c, name: c_pwr }
+  - { node: boost_rec_c, name: c_rec }
+  - { node: boost_fc_d, name: d_fc }
+  - { node: boost_gnc_d, name: d_gnc }
+  - node: merlin_d
+    name: dm1
+    overrides:
+      RunCommand:
+        In: d_fc.flight.engines.center
+  - node: merlin_d
+    name: dm2
+    overrides:
+      RunCommand:
+        In: d_fc.flight.engines.inner
+  - node: merlin_d
+    name: dm3
+    overrides:
+      RunCommand:
+        In: d_fc.flight.engines.inner
+  - { node: merlin_d, name: dm4 }
+  - { node: merlin_d, name: dm5 }
+  - { node: merlin_d, name: dm6 }
+  - { node: merlin_d, name: dm7 }
+  - { node: merlin_d, name: dm8 }
+  - { node: merlin_d, name: dm9 }
+  - { node: fin_d, name: dfin1 }
+  - { node: fin_d, name: dfin2 }
+  - { node: boost_mech_d, name: d_mech }
+  - { node: afts, name: d_afts }
+  - { node: boost_mon_d, name: d_mon }
+  - { node: boost_pwr_d, name: d_pwr }
+  - { node: boost_rec_d, name: d_rec }
+  - { node: boost_fc_e, name: e_fc }
+  - { node: boost_gnc_e, name: e_gnc }
+  - node: merlin_e
+    name: em1
+    overrides:
+      RunCommand:
+        In: e_fc.flight.engines.center
+  - node: merlin_e
+    name: em2
+    overrides:
+      RunCommand:
+        In: e_fc.flight.engines.inner
+  - node: merlin_e
+    name: em3
+    overrides:
+      RunCommand:
+        In: e_fc.flight.engines.inner
+  - { node: merlin_e, name: em4 }
+  - { node: merlin_e, name: em5 }
+  - { node: merlin_e, name: em6 }
+  - { node: merlin_e, name: em7 }
+  - { node: merlin_e, name: em8 }
+  - { node: merlin_e, name: em9 }
+  - { node: fin_e, name: efin1 }
+  - { node: fin_e, name: efin2 }
+  - { node: boost_mech_e, name: e_mech }
+  - { node: afts, name: e_afts }
+  - { node: boost_mon_e, name: e_mon }
+  - { node: boost_pwr_e, name: e_pwr }
+  - { node: boost_rec_e, name: e_rec }
+  - { node: boost_fc_f, name: f_fc }
+  - { node: boost_gnc_f, name: f_gnc }
+  - node: merlin_f
+    name: fm1
+    overrides:
+      RunCommand:
+        In: f_fc.flight.engines.center
+  - node: merlin_f
+    name: fm2
+    overrides:
+      RunCommand:
+        In: f_fc.flight.engines.inner
+  - node: merlin_f
+    name: fm3
+    overrides:
+      RunCommand:
+        In: f_fc.flight.engines.inner
+  - { node: merlin_f, name: fm4 }
+  - { node: merlin_f, name: fm5 }
+  - { node: merlin_f, name: fm6 }
+  - { node: merlin_f, name: fm7 }
+  - { node: merlin_f, name: fm8 }
+  - { node: merlin_f, name: fm9 }
+  - { node: fin_f, name: ffin1 }
+  - { node: fin_f, name: ffin2 }
+  - { node: boost_mech_f, name: f_mech }
+  - { node: afts, name: f_afts }
+  - { node: boost_mon_f, name: f_mon }
+  - { node: boost_pwr_f, name: f_pwr }
+  - { node: boost_rec_f, name: f_rec }
+  - { node: boost_fc_g, name: g_fc }
+  - { node: boost_gnc_g, name: g_gnc }
+  - node: merlin_g
+    name: gm1
+    overrides:
+      RunCommand:
+        In: g_fc.flight.engines.center
+  - node: merlin_g
+    name: gm2
+    overrides:
+      RunCommand:
+        In: g_fc.flight.engines.inner
+  - node: merlin_g
+    name: gm3
+    overrides:
+      RunCommand:
+        In: g_fc.flight.engines.inner
+  - { node: merlin_g, name: gm4 }
+  - { node: merlin_g, name: gm5 }
+  - { node: merlin_g, name: gm6 }
+  - { node: merlin_g, name: gm7 }
+  - { node: merlin_g, name: gm8 }
+  - { node: merlin_g, name: gm9 }
+  - { node: fin_g, name: gfin1 }
+  - { node: fin_g, name: gfin2 }
+  - { node: boost_mech_g, name: g_mech }
+  - { node: afts, name: g_afts }
+  - { node: boost_mon_g, name: g_mon }
+  - { node: boost_pwr_g, name: g_pwr }
+  - { node: boost_rec_g, name: g_rec }
+  - { node: boost_fc_h, name: h_fc }
+  - { node: boost_gnc_h, name: h_gnc }
+  - node: merlin_h
+    name: hm1
+    overrides:
+      RunCommand:
+        In: h_fc.flight.engines.center
+  - node: merlin_h
+    name: hm2
+    overrides:
+      RunCommand:
+        In: h_fc.flight.engines.inner
+  - node: merlin_h
+    name: hm3
+    overrides:
+      RunCommand:
+        In: h_fc.flight.engines.inner
+  - { node: merlin_h, name: hm4 }
+  - { node: merlin_h, name: hm5 }
+  - { node: merlin_h, name: hm6 }
+  - { node: merlin_h, name: hm7 }
+  - { node: merlin_h, name: hm8 }
+  - { node: merlin_h, name: hm9 }
+  - { node: fin_h, name: hfin1 }
+  - { node: fin_h, name: hfin2 }
+  - { node: boost_mech_h, name: h_mech }
+  - { node: afts, name: h_afts }
+  - { node: boost_mon_h, name: h_mon }
+  - { node: boost_pwr_h, name: h_pwr }
+  - { node: boost_rec_h, name: h_rec }
+  - { node: boost_fc_i, name: i_fc }
+  - { node: boost_gnc_i, name: i_gnc }
+  - node: merlin_i
+    name: im1
+    overrides:
+      RunCommand:
+        In: i_fc.flight.engines.center
+  - node: merlin_i
+    name: im2
+    overrides:
+      RunCommand:
+        In: i_fc.flight.engines.inner
+  - node: merlin_i
+    name: im3
+    overrides:
+      RunCommand:
+        In: i_fc.flight.engines.inner
+  - { node: merlin_i, name: im4 }
+  - { node: merlin_i, name: im5 }
+  - { node: merlin_i, name: im6 }
+  - { node: merlin_i, name: im7 }
+  - { node: merlin_i, name: im8 }
+  - { node: merlin_i, name: im9 }
+  - { node: fin_i, name: ifin1 }
+  - { node: fin_i, name: ifin2 }
+  - { node: boost_mech_i, name: i_mech }
+  - { node: afts, name: i_afts }
+  - { node: boost_mon_i, name: i_mon }
+  - { node: boost_pwr_i, name: i_pwr }
+  - { node: boost_rec_i, name: i_rec }
+  - { node: boost_fc_j, name: j_fc }
+  - { node: boost_gnc_j, name: j_gnc }
+  - node: merlin_j
+    name: jm1
+    overrides:
+      RunCommand:
+        In: j_fc.flight.engines.center
+  - node: merlin_j
+    name: jm2
+    overrides:
+      RunCommand:
+        In: j_fc.flight.engines.inner
+  - node: merlin_j
+    name: jm3
+    overrides:
+      RunCommand:
+        In: j_fc.flight.engines.inner
+  - { node: merlin_j, name: jm4 }
+  - { node: merlin_j, name: jm5 }
+  - { node: merlin_j, name: jm6 }
+  - { node: merlin_j, name: jm7 }
+  - { node: merlin_j, name: jm8 }
+  - { node: merlin_j, name: jm9 }
+  - { node: fin_j, name: jfin1 }
+  - { node: fin_j, name: jfin2 }
+  - { node: boost_mech_j, name: j_mech }
+  - { node: afts, name: j_afts }
+  - { node: boost_mon_j, name: j_mon }
+  - { node: boost_pwr_j, name: j_pwr }
+  - { node: boost_rec_j, name: j_rec }
+  - { node: boost_fc_k, name: k_fc }
+  - { node: boost_gnc_k, name: k_gnc }
+  - node: merlin_k
+    name: km1
+    overrides:
+      RunCommand:
+        In: k_fc.flight.engines.center
+  - node: merlin_k
+    name: km2
+    overrides:
+      RunCommand:
+        In: k_fc.flight.engines.inner
+  - node: merlin_k
+    name: km3
+    overrides:
+      RunCommand:
+        In: k_fc.flight.engines.inner
+  - { node: merlin_k, name: km4 }
+  - { node: merlin_k, name: km5 }
+  - { node: merlin_k, name: km6 }
+  - { node: merlin_k, name: km7 }
+  - { node: merlin_k, name: km8 }
+  - { node: merlin_k, name: km9 }
+  - { node: fin_k, name: kfin1 }
+  - { node: fin_k, name: kfin2 }
+  - { node: boost_mech_k, name: k_mech }
+  - { node: afts, name: k_afts }
+  - { node: boost_mon_k, name: k_mon }
+  - { node: boost_pwr_k, name: k_pwr }
+  - { node: boost_rec_k, name: k_rec }
+  - { node: boost_fc_l, name: l_fc }
+  - { node: boost_gnc_l, name: l_gnc }
+  - node: merlin_l
+    name: lm1
+    overrides:
+      RunCommand:
+        In: l_fc.flight.engines.center
+  - node: merlin_l
+    name: lm2
+    overrides:
+      RunCommand:
+        In: l_fc.flight.engines.inner
+  - node: merlin_l
+    name: lm3
+    overrides:
+      RunCommand:
+        In: l_fc.flight.engines.inner
+  - { node: merlin_l, name: lm4 }
+  - { node: merlin_l, name: lm5 }
+  - { node: merlin_l, name: lm6 }
+  - { node: merlin_l, name: lm7 }
+  - { node: merlin_l, name: lm8 }
+  - { node: merlin_l, name: lm9 }
+  - { node: fin_l, name: lfin1 }
+  - { node: fin_l, name: lfin2 }
+  - { node: boost_mech_l, name: l_mech }
+  - { node: afts, name: l_afts }
+  - { node: boost_mon_l, name: l_mon }
+  - { node: boost_pwr_l, name: l_pwr }
+  - { node: boost_rec_l, name: l_rec }
+  - { node: upper_fc, name: s2_fc }
+  - { node: upper_gnc, name: s2_gnc }
+  - { node: merlin_vac, name: mvac1 }
+  - { node: merlin_vac, name: mvac2 }
+  - { node: merlin_vac, name: mvac3 }
+  - { node: merlin_vac, name: mvac4 }
+  - { node: merlin_vac, name: mvac5 }
+  - { node: merlin_vac, name: mvac6 }
+  - { node: merlin_vac, name: mvac7 }
+  - { node: merlin_vac, name: mvac8 }
+  - { node: merlin_vac, name: mvac9 }
+  - { node: merlin_vac, name: mvac10 }
+  - { node: merlin_vac, name: mvac11 }
+  - { node: merlin_vac, name: mvac12 }
+  - { node: upper_mech, name: s2_mech }
+  - node: afts
+    name: s2_afts
+    overrides:
+      Clear:
+        Threshold: 4000.0
+  - { node: sim, name: sim1 }

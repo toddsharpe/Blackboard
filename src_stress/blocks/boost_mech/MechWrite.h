@@ -1,0 +1,42 @@
+#pragma once
+
+#include "core_s/StaticPort.h"
+#include "core/time.h"
+#include "src_stress/boards/BoostMech.h"
+
+namespace Block
+{
+	/*
+	 * MechWrite. Drives the booster's mechanisms board: stage separation and the legs.
+	 */
+	template <typename T_Blackboard, typename T_Params, typename T_Input, typename T_Output, typename T_State>
+	class MechWrite
+	{
+		//Its tokens: one for each param and port MechWrite_block.yaml lists.
+		#include "blocks/boost_mech/MechWrite_tokens.h"
+
+	public:
+		constexpr MechWrite() :
+			blackboard()
+		{
+
+		}
+
+		bool init(T_Blackboard& blackboard)
+		{
+			//Everything off until the first cycle says otherwise.
+			this->blackboard = &blackboard;
+			BoostMechBoard::write({});
+			return true;
+		}
+
+		void dispatch(const nano_t time)
+		{
+			T_Blackboard& b = *blackboard;
+			BoostMechBoard::write({ b[Separate], b[Legs] });
+		}
+
+	private:
+		T_Blackboard* blackboard;
+	};
+}

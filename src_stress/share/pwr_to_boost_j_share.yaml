@@ -1,0 +1,11 @@
+name: pwr_to_boost_j
+imports:
+  - boost_pwr_j_node
+period: 40_000_000
+phase: 20_000_000
+devices:
+  - { name: bus.current_state, type: boost_pwr_j.bus_State }
+  - { name: bus.internal, type: bool }
+  - { name: bus.load, type: f32 }
+  - { name: bat.charge, type: f32 }
+  - { name: bat.voltage, type: f32 }

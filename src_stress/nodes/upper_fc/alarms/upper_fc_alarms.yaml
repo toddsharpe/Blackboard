@@ -1,0 +1,23 @@
+name: upper_fc_alarms
+alarms:
+  - name: gnc_link_lost
+    when_all:
+      - { value1: comms.gnc, op: eq, value2: false, persistence: 3 }
+  - name: engine_fault
+    when_1:
+      - { value1: mvac1.engine.current_state, op: eq, value2: Fault, persistence: 1 }
+      - { value1: mvac2.engine.current_state, op: eq, value2: Fault, persistence: 1 }
+      - { value1: mvac3.engine.current_state, op: eq, value2: Fault, persistence: 1 }
+      - { value1: mvac4.engine.current_state, op: eq, value2: Fault, persistence: 1 }
+      - { value1: mvac5.engine.current_state, op: eq, value2: Fault, persistence: 1 }
+      - { value1: mvac6.engine.current_state, op: eq, value2: Fault, persistence: 1 }
+      - { value1: mvac7.engine.current_state, op: eq, value2: Fault, persistence: 1 }
+      - { value1: mvac8.engine.current_state, op: eq, value2: Fault, persistence: 1 }
+      - { value1: mvac9.engine.current_state, op: eq, value2: Fault, persistence: 1 }
+      - { value1: mvac10.engine.current_state, op: eq, value2: Fault, persistence: 1 }
+      - { value1: mvac11.engine.current_state, op: eq, value2: Fault, persistence: 1 }
+      - { value1: mvac12.engine.current_state, op: eq, value2: Fault, persistence: 1 }
+  - name: late_cycle
+    when_1:
+      - { value1: Latency, op: gt, value2: period / 2, persistence: 1 }
+      - { value1: SkippedCycles, op: gt, value2: 0, persistence: 1 }

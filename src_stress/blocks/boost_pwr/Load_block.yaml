@@ -1,0 +1,10 @@
+# The current the core draws: a base on its own battery, and more for each group of engines it runs.
+name: Load
+params:
+  - { name: Base, type: f32 }
+  - { name: Each, type: f32 }
+inputs:
+  - { name: Internal, type: bool }
+  - { name: Running, type: "bool[]" }
+outputs:
+  - { name: Amps, type: f32 }

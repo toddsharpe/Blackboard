@@ -1,0 +1,4 @@
+name: boost_pwr_f_commands
+imports:
+  - services_svc
+service: cmd_boost_pwr_f

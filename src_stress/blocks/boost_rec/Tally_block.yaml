@@ -1,0 +1,8 @@
+# Counts the cycles it is active in.
+name: Tally
+inputs:
+  - { name: Active, type: bool }
+outputs:
+  - { name: Frames, type: u32 }
+state:
+  - { name: Total, type: u32 }

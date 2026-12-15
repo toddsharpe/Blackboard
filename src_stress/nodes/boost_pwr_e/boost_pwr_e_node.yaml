@@ -1,0 +1,33 @@
+name: boost_pwr_e
+imports:
+  - falcon_const
+period: 20_000_000
+tasks:
+  - bms
+dispatch:
+  - block: Cycle
+    bind:
+      Period: period
+  - commands: boost_pwr_e_commands
+  - share_rx: { node: e_fc, share: boost_to_pwr_e }
+  - share_rx: { node: bms, share: bms_to_pwr }
+  - alarms: boost_pwr_e_alarms
+  - machine: bus
+  - block: Load
+    bind:
+      Base: BusBase
+      Each: BusEach
+      Internal: bus.internal
+      Running: [e_fc.flight.engines.center, e_fc.flight.engines.inner, e_fc.flight.engines.outer]
+      Amps: bus.load
+  - block: Fresh
+    name: FcLink
+    bind:
+      Within: CommsTimeout
+      Count: rx.e_fc.boost_to_pwr_e.count
+      Time: rx.e_fc.boost_to_pwr_e.time
+      Fresh: comms.fc
+  - share_tx: { node: bms, share: pwr_to_bms }
+  - share_tx: { node: e_fc, share: pwr_to_boost_e }
+  - share_tx: { node: e_rec, share: pwr_to_rec_e }
+  - telemetry: boost_pwr_e_telemetry

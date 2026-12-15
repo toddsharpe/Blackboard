@@ -1,0 +1,15 @@
+# The battery's follower: what the core's load has left of its charge.
+name: bms
+imports:
+  - falcon_const
+period: 20_000_000
+dispatch:
+  - share_rx: { node: boost_pwr_l, share: pwr_to_bms }
+  - block: Battery
+    bind:
+      Period: period
+      Capacity: BatteryCapacity
+      Load: bus.load
+      Charge: bat.charge
+      Voltage: bat.voltage
+  - share_tx: { node: boost_pwr_l, share: bms_to_pwr }

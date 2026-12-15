@@ -1,0 +1,5 @@
+name: boost_to_fin_l
+period: 10_000_000
+devices:
+  - { name: l_gnc.ctrl.fin, type: f32 }
+  - { name: flight.fins.deploy, type: bool }

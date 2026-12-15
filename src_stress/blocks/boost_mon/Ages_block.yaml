@@ -1,0 +1,9 @@
+# How old each sender's last frame is by the cycle time it was sent with, and the oldest of them.
+name: Ages
+inputs:
+  - { name: Counts, type: "u32[]" }
+  - { name: Stamps, type: "i64[]" }
+  - { name: CycleTime, type: i64 }
+outputs:
+  - { name: Age, type: "i64[9]" }
+  - { name: Oldest, type: i64 }

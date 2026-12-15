@@ -1,0 +1,81 @@
+name: upper_fc
+imports:
+  - falcon_const
+period: 10_000_000
+dispatch:
+  - block: Cycle
+    bind:
+      Period: period
+  - commands: upper_fc_commands
+  - share_rx: { node: a_fc, share: boost_to_upper_a }
+  - share_rx: { node: b_fc, share: boost_to_upper_b }
+  - share_rx: { node: c_fc, share: boost_to_upper_c }
+  - share_rx: { node: d_fc, share: boost_to_upper_d }
+  - share_rx: { node: e_fc, share: boost_to_upper_e }
+  - share_rx: { node: f_fc, share: boost_to_upper_f }
+  - share_rx: { node: g_fc, share: boost_to_upper_g }
+  - share_rx: { node: h_fc, share: boost_to_upper_h }
+  - share_rx: { node: i_fc, share: boost_to_upper_i }
+  - share_rx: { node: j_fc, share: boost_to_upper_j }
+  - share_rx: { node: k_fc, share: boost_to_upper_k }
+  - share_rx: { node: l_fc, share: boost_to_upper_l }
+  - share_rx: { node: s2_gnc, share: upper_gnc_to_fc }
+  - share_rx: { node: mvac1, share: vac_to_upper }
+  - share_rx: { node: mvac2, share: vac_to_upper }
+  - share_rx: { node: mvac3, share: vac_to_upper }
+  - share_rx: { node: mvac4, share: vac_to_upper }
+  - share_rx: { node: mvac5, share: vac_to_upper }
+  - share_rx: { node: mvac6, share: vac_to_upper }
+  - share_rx: { node: mvac7, share: vac_to_upper }
+  - share_rx: { node: mvac8, share: vac_to_upper }
+  - share_rx: { node: mvac9, share: vac_to_upper }
+  - share_rx: { node: mvac10, share: vac_to_upper }
+  - share_rx: { node: mvac11, share: vac_to_upper }
+  - share_rx: { node: mvac12, share: vac_to_upper }
+  - share_rx: { node: s2_mech, share: mech_to_upper }
+  - alarms: upper_fc_alarms
+  - machine: flight
+  - block: Fresh
+    name: GncLink
+    bind:
+      Within: CommsTimeout
+      Count: rx.s2_gnc.upper_gnc_to_fc.count
+      Time: rx.s2_gnc.upper_gnc_to_fc.time
+      Fresh: comms.gnc
+  - block: All
+    name: EnginesReady
+    bind:
+      Flags: [mvac1.engine.ready, mvac2.engine.ready, mvac3.engine.ready, mvac4.engine.ready, mvac5.engine.ready, mvac6.engine.ready, mvac7.engine.ready, mvac8.engine.ready, mvac9.engine.ready, mvac10.engine.ready, mvac11.engine.ready, mvac12.engine.ready]
+      Result: health.engines_ready
+  - block: All
+    name: CoresGone
+    bind:
+      Flags: [a_fc.a_mech.sense.separated, b_fc.b_mech.sense.separated, c_fc.c_mech.sense.separated, d_fc.d_mech.sense.separated, e_fc.e_mech.sense.separated, f_fc.f_mech.sense.separated, g_fc.g_mech.sense.separated, h_fc.h_mech.sense.separated, i_fc.i_mech.sense.separated, j_fc.j_mech.sense.separated, k_fc.k_mech.sense.separated, l_fc.l_mech.sense.separated]
+      Result: health.cores_gone
+  - share_tx: { node: a_fc, share: upper_to_boost }
+  - share_tx: { node: b_fc, share: upper_to_boost }
+  - share_tx: { node: c_fc, share: upper_to_boost }
+  - share_tx: { node: d_fc, share: upper_to_boost }
+  - share_tx: { node: e_fc, share: upper_to_boost }
+  - share_tx: { node: f_fc, share: upper_to_boost }
+  - share_tx: { node: g_fc, share: upper_to_boost }
+  - share_tx: { node: h_fc, share: upper_to_boost }
+  - share_tx: { node: i_fc, share: upper_to_boost }
+  - share_tx: { node: j_fc, share: upper_to_boost }
+  - share_tx: { node: k_fc, share: upper_to_boost }
+  - share_tx: { node: l_fc, share: upper_to_boost }
+  - share_tx: { node: s2_gnc, share: upper_fc_to_gnc }
+  - share_tx: { node: mvac1, share: upper_to_vac }
+  - share_tx: { node: mvac2, share: upper_to_vac }
+  - share_tx: { node: mvac3, share: upper_to_vac }
+  - share_tx: { node: mvac4, share: upper_to_vac }
+  - share_tx: { node: mvac5, share: upper_to_vac }
+  - share_tx: { node: mvac6, share: upper_to_vac }
+  - share_tx: { node: mvac7, share: upper_to_vac }
+  - share_tx: { node: mvac8, share: upper_to_vac }
+  - share_tx: { node: mvac9, share: upper_to_vac }
+  - share_tx: { node: mvac10, share: upper_to_vac }
+  - share_tx: { node: mvac11, share: upper_to_vac }
+  - share_tx: { node: mvac12, share: upper_to_vac }
+  - share_tx: { node: s2_mech, share: upper_to_mech }
+  - telemetry: upper_fc_telemetry

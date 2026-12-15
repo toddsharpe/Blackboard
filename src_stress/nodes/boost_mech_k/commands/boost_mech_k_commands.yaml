@@ -1,0 +1,4 @@
+name: boost_mech_k_commands
+imports:
+  - services_svc
+service: cmd_boost_mech_k

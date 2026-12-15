@@ -1,0 +1,24 @@
+name: record
+outputs:
+  - { name: active, type: bool }
+triggers:
+  - name: start
+    command: START
+    when_1:
+      - g_fc.flight.current_state == Ascent
+  - name: stop
+    command: STOP
+    when_all:
+      - g_fc.flight.current_state == Landed
+states:
+  - name: Idle
+    transitions: { START: Recording }
+    sequence:
+      - { time: 0, set: { active: false } }
+  - name: Recording
+    transitions: { STOP: Done }
+    sequence:
+      - { time: 0, set: { active: true } }
+  - name: Done
+    sequence:
+      - { time: 0, set: { active: false } }

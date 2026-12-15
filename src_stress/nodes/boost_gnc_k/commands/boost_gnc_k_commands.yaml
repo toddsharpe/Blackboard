@@ -1,0 +1,4 @@
+name: boost_gnc_k_commands
+imports:
+  - services_svc
+service: cmd_boost_gnc_k

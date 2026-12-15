@@ -1,0 +1,57 @@
+name: boost_mon_k
+imports:
+  - falcon_const
+period: 50_000_000
+dispatch:
+  - block: Cycle
+    bind:
+      Period: period
+  - commands: boost_mon_k_commands
+  - share_rx: { node: k_fc, share: boost_to_mon_k }
+  - share_rx: { node: km1, share: merlin_to_mon_k }
+  - share_rx: { node: km2, share: merlin_to_mon_k }
+  - share_rx: { node: km3, share: merlin_to_mon_k }
+  - share_rx: { node: km4, share: merlin_to_mon_k }
+  - share_rx: { node: km5, share: merlin_to_mon_k }
+  - share_rx: { node: km6, share: merlin_to_mon_k }
+  - share_rx: { node: km7, share: merlin_to_mon_k }
+  - share_rx: { node: km8, share: merlin_to_mon_k }
+  - share_rx: { node: km9, share: merlin_to_mon_k }
+  - alarms: boost_mon_k_alarms
+  - machine: watch
+  - block: Gather
+    bind:
+      In: [km1.chamber.pressure, km2.chamber.pressure, km3.chamber.pressure, km4.chamber.pressure, km5.chamber.pressure, km6.chamber.pressure, km7.chamber.pressure, km8.chamber.pressure, km9.chamber.pressure]
+      Out: mon.pressure
+  - block: Spread
+    bind:
+      Values: mon.pressure
+      Min: mon.min
+      Max: mon.max
+      Mean: mon.mean
+  - block: Ages
+    bind:
+      Counts: [rx.km1.merlin_to_mon_k.count, rx.km2.merlin_to_mon_k.count, rx.km3.merlin_to_mon_k.count, rx.km4.merlin_to_mon_k.count, rx.km5.merlin_to_mon_k.count, rx.km6.merlin_to_mon_k.count, rx.km7.merlin_to_mon_k.count, rx.km8.merlin_to_mon_k.count, rx.km9.merlin_to_mon_k.count]
+      Stamps: [rx.km1.merlin_to_mon_k.stamp, rx.km2.merlin_to_mon_k.stamp, rx.km3.merlin_to_mon_k.stamp, rx.km4.merlin_to_mon_k.stamp, rx.km5.merlin_to_mon_k.stamp, rx.km6.merlin_to_mon_k.stamp, rx.km7.merlin_to_mon_k.stamp, rx.km8.merlin_to_mon_k.stamp, rx.km9.merlin_to_mon_k.stamp]
+      Age: mon.age
+      Oldest: mon.oldest
+  - block: Fresh
+    name: FcLink
+    bind:
+      Within: CommsTimeout
+      Count: rx.k_fc.boost_to_mon_k.count
+      Time: rx.k_fc.boost_to_mon_k.time
+      Fresh: comms.fc
+  - block: Drops
+    name: EngineDrops
+    bind:
+      Connected: rx.km1.merlin_to_mon_k.connected
+      Count: link.km1.drops
+  - block: Drops
+    name: FcDrops
+    bind:
+      Connected: rx.k_fc.boost_to_mon_k.connected
+      Count: link.fc.drops
+  - share_tx: { node: k_fc, share: mon_to_boost_k }
+  - share_tx: { node: k_rec, share: mon_to_rec_k }
+  - telemetry: boost_mon_k_telemetry

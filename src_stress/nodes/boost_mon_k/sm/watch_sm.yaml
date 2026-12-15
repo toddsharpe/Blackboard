@@ -1,0 +1,28 @@
+name: watch
+outputs:
+  - { name: active, type: bool }
+triggers:
+  - name: start
+    command: START
+    when_1:
+      - k_fc.flight.current_state == Ascent
+  - name: stop
+    command: STOP
+    when_all:
+      - k_fc.flight.current_state == Landed
+states:
+  - name: Idle
+    transitions: { START: Watching }
+    sequence:
+      - { time: 0, set: { active: false } }
+  - name: Watching
+    transitions: { STOP: Done }
+    phase: Check
+    sequence:
+      - { time: 0, set: { active: true } }
+  - name: Done
+    sequence:
+      - { time: 0, set: { active: false } }
+phases:
+  Check:
+    - Spread

@@ -1,0 +1,9 @@
+# Counts the times a link that was connected stopped being so.
+name: Drops
+inputs:
+  - { name: Connected, type: bool }
+outputs:
+  - { name: Count, type: u32 }
+state:
+  - { name: Was, type: bool }
+  - { name: Total, type: u32 }

@@ -1,0 +1,10 @@
+name: mon_to_rec_c
+period: 100_000_000
+phase: 50_000_000
+gates:
+  - watch.active
+devices:
+  - { name: mon.pressure, type: "f32[9]" }
+  - { name: mon.age, type: "i64[9]" }
+  - { name: mon.mean, type: f32 }
+  - { name: mon.oldest, type: i64 }

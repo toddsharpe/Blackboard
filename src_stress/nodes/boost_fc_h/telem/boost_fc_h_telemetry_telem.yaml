@@ -1,0 +1,133 @@
+name: boost_fc_h_telemetry
+imports:
+  - services_svc
+  - falcon_const
+  - units_type
+  - boost_fc_h_node
+  - merlin_h_node
+  - fin_h_node
+  - boost_mech_h_node
+  - pad_node
+  - upper_fc_node
+period: TelemetryPeriod
+service: telem_general
+devices:
+  - { name: flight.current_state, type: boost_fc_h.flight_State }
+  - { name: flight.current_phase, type: boost_fc_h.flight_Phase }
+  - { name: pad1.countdown.current_state, type: pad.countdown_State }
+  - { name: s2_fc.flight.current_state, type: upper_fc.flight_State }
+  - { name: h_gnc.nav.x, type: meters }
+  - { name: h_gnc.nav.z, type: meters }
+  - { name: h_gnc.nav.vx, type: f32 }
+  - { name: h_gnc.nav.vz, type: f32 }
+  - { name: h_gnc.nav.pitch, type: f32 }
+  - { name: h_gnc.nav.rate, type: f32 }
+  - { name: h_gnc.tank.prop, type: f32 }
+  - { name: h_gnc.guide.pitch, type: f32 }
+  - { name: h_gnc.guide.throttle, type: f32 }
+  - { name: h_gnc.ctrl.gimbal, type: f32 }
+  - { name: h_gnc.ctrl.fin, type: f32 }
+  - { name: hm1.engine.current_state, type: merlin_h.engine_State }
+  - { name: hm2.engine.current_state, type: merlin_h.engine_State }
+  - { name: hm3.engine.current_state, type: merlin_h.engine_State }
+  - { name: hm4.engine.current_state, type: merlin_h.engine_State }
+  - { name: hm5.engine.current_state, type: merlin_h.engine_State }
+  - { name: hm6.engine.current_state, type: merlin_h.engine_State }
+  - { name: hm7.engine.current_state, type: merlin_h.engine_State }
+  - { name: hm8.engine.current_state, type: merlin_h.engine_State }
+  - { name: hm9.engine.current_state, type: merlin_h.engine_State }
+  - { name: hm1.chamber.pressure, type: f32 }
+  - { name: hm2.chamber.pressure, type: f32 }
+  - { name: hm3.chamber.pressure, type: f32 }
+  - { name: hm4.chamber.pressure, type: f32 }
+  - { name: hm5.chamber.pressure, type: f32 }
+  - { name: hm6.chamber.pressure, type: f32 }
+  - { name: hm7.chamber.pressure, type: f32 }
+  - { name: hm8.chamber.pressure, type: f32 }
+  - { name: hm9.chamber.pressure, type: f32 }
+  - { name: hfin1.fins.current_state, type: fin_h.fins_State }
+  - { name: hfin2.fins.current_state, type: fin_h.fins_State }
+  - { name: h_mech.mech.current_state, type: boost_mech_h.mech_State }
+  - { name: CycleTime, type: i64 }
+  - { name: CycleTime_ctrl, type: i64 }
+  - { name: CycleTime_operator, type: i64 }
+  - { name: SkippedCycles, type: u32 }
+  - { name: SkippedCycles_ctrl, type: u32 }
+  - { name: SkippedCycles_operator, type: u32 }
+  - { name: Latency, type: i64 }
+  - { name: Latency_ctrl, type: i64 }
+  - { name: Latency_operator, type: i64 }
+  - { name: h_mech.sense.contact, type: bool }
+  - { name: alarm.gnc_link_lost, type: bool }
+  - { name: alarm.engine_out, type: bool }
+  - { name: alarm.low_propellant, type: bool }
+  - { name: alarm.late_cycle, type: bool }
+  - { name: health.engines_ready, type: bool }
+  - { name: health.engines_ready_ctrl, type: bool }
+  - { name: health.engines_ready_operator, type: bool }
+  - { name: health.engines_ready_override, type: bool }
+  - { name: health.thrust_ok, type: bool }
+  - { name: health.thrust_ok_ctrl, type: bool }
+  - { name: health.thrust_ok_operator, type: bool }
+  - { name: health.thrust_ok_override, type: bool }
+  - { name: comms.pad, type: bool }
+  - { name: comms.pad_ctrl, type: bool }
+  - { name: comms.pad_operator, type: bool }
+  - { name: comms.pad_override, type: bool }
+  - { name: comms.gnc, type: bool }
+  - { name: comms.gnc_ctrl, type: bool }
+  - { name: comms.gnc_operator, type: bool }
+  - { name: comms.gnc_override, type: bool }
+  - { name: flight.engines.center, type: bool }
+  - { name: flight.engines.center_ctrl, type: bool }
+  - { name: flight.engines.center_operator, type: bool }
+  - { name: flight.engines.center_override, type: bool }
+  - { name: flight.engines.inner, type: bool }
+  - { name: flight.engines.inner_ctrl, type: bool }
+  - { name: flight.engines.inner_operator, type: bool }
+  - { name: flight.engines.inner_override, type: bool }
+  - { name: flight.engines.outer, type: bool }
+  - { name: flight.engines.outer_ctrl, type: bool }
+  - { name: flight.engines.outer_operator, type: bool }
+  - { name: flight.engines.outer_override, type: bool }
+  - { name: CycleTime_override, type: bool }
+  - { name: SkippedCycles_override, type: bool }
+  - { name: Latency_override, type: bool }
+  - { name: comms.mon, type: bool }
+  - { name: comms.mon_ctrl, type: bool }
+  - { name: comms.mon_operator, type: bool }
+  - { name: comms.mon_override, type: bool }
+  - { name: comms.pwr, type: bool }
+  - { name: comms.pwr_ctrl, type: bool }
+  - { name: comms.pwr_operator, type: bool }
+  - { name: comms.pwr_override, type: bool }
+  - { name: link.mon.drops, type: u32 }
+  - { name: link.mon.drops_ctrl, type: u32 }
+  - { name: link.mon.drops_operator, type: u32 }
+  - { name: link.mon.drops_override, type: bool }
+  - { name: link.pwr.drops, type: u32 }
+  - { name: link.pwr.drops_ctrl, type: u32 }
+  - { name: link.pwr.drops_operator, type: u32 }
+  - { name: link.pwr.drops_override, type: bool }
+  - { name: link.gnc.drops, type: u32 }
+  - { name: link.gnc.drops_ctrl, type: u32 }
+  - { name: link.gnc.drops_operator, type: u32 }
+  - { name: link.gnc.drops_override, type: bool }
+  - { name: link.hm1.drops, type: u32 }
+  - { name: link.hm1.drops_ctrl, type: u32 }
+  - { name: link.hm1.drops_operator, type: u32 }
+  - { name: link.hm1.drops_override, type: bool }
+  - { name: link.pad.drops, type: u32 }
+  - { name: link.pad.drops_ctrl, type: u32 }
+  - { name: link.pad.drops_operator, type: u32 }
+  - { name: link.pad.drops_override, type: bool }
+  - { name: h_mon.mon.pressure, type: "f32[9]" }
+  - { name: h_mon.mon.oldest, type: i64 }
+  - { name: h_mon.mon.mean, type: f32 }
+  - { name: h_pwr.bat.charge, type: f32 }
+  - { name: h_pwr.bat.voltage, type: f32 }
+  - { name: h_pwr.bus.load, type: f32 }
+  - { name: rx.h_mon.mon_to_boost_h.count, type: u32 }
+  - { name: rx.h_pwr.pwr_to_boost_h.count, type: u32 }
+  - { name: rx.hm1.merlin_to_boost_h.count, type: u32 }
+  - { name: rx.rejected, type: u32 }

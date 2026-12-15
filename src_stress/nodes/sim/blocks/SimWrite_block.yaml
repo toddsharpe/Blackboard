@@ -1,0 +1,31 @@
+name: SimWrite
+params:
+  - { name: MerlinThrust, type: f32 }
+  - { name: VacuumThrust, type: f32 }
+  - { name: ChamberPressure, type: f32 }
+inputs:
+  - { name: engine.thrust, type: "f32[120]" }
+  - { name: engine.gimbal, type: "f32[120]" }
+  - { name: fin.angle, type: "f32[48]" }
+  - { name: fin.deployed, type: "bool[24]" }
+  - { name: legs.down, type: "bool[12]" }
+  - { name: core.x, type: "f64[12]" }
+  - { name: core.z, type: "f64[12]" }
+  - { name: core.vx, type: "f64[12]" }
+  - { name: core.vz, type: "f64[12]" }
+  - { name: core.pitch, type: "f64[12]" }
+  - { name: core.rate, type: "f64[12]" }
+  - { name: core.accel, type: "f32[12]" }
+  - { name: core.prop, type: "f64[12]" }
+  - { name: core.landed, type: "bool[12]" }
+  - { name: s2.x, type: f64 }
+  - { name: s2.z, type: f64 }
+  - { name: s2.vx, type: f64 }
+  - { name: s2.vz, type: f64 }
+  - { name: s2.pitch, type: f64 }
+  - { name: s2.rate, type: f64 }
+  - { name: s2.accel, type: f32 }
+  - { name: s2.prop, type: f64 }
+  - { name: flag.released, type: bool }
+  - { name: flag.separated, type: bool }
+  - { name: flag.fairing, type: bool }
