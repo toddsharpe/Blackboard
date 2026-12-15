@@ -1,0 +1,16 @@
+name: Actuators
+params:
+  - { name: Period, type: i64 }
+inputs:
+  - { name: act.engine.gimbal, type: "f32[120]" }
+  - { name: act.fin.deploy, type: "bool[24]" }
+  - { name: act.fin.angle, type: "f32[48]" }
+  - { name: act.legs, type: "bool[12]" }
+outputs:
+  - { name: engine.gimbal, type: "f32[120]" }
+  - { name: fin.angle, type: "f32[48]" }
+  - { name: fin.deployed, type: "bool[24]" }
+  - { name: legs.down, type: "bool[12]" }
+state:
+  - { name: FinTimer, type: "f32[24]" }
+  - { name: LegTimer, type: "f32[12]" }

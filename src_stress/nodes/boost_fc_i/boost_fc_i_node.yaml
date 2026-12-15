@@ -1,0 +1,110 @@
+name: boost_fc_i
+imports:
+  - falcon_const
+period: 10_000_000
+dispatch:
+  - block: Cycle
+    bind:
+      Period: period
+  - commands: boost_fc_i_commands
+  - share_rx: { node: pad1, share: pad_to_boost }
+  - share_rx: { node: i_gnc, share: boost_gnc_to_fc_i }
+  - share_rx: { node: im1, share: merlin_to_boost_i }
+  - share_rx: { node: im2, share: merlin_to_boost_i }
+  - share_rx: { node: im3, share: merlin_to_boost_i }
+  - share_rx: { node: im4, share: merlin_to_boost_i }
+  - share_rx: { node: im5, share: merlin_to_boost_i }
+  - share_rx: { node: im6, share: merlin_to_boost_i }
+  - share_rx: { node: im7, share: merlin_to_boost_i }
+  - share_rx: { node: im8, share: merlin_to_boost_i }
+  - share_rx: { node: im9, share: merlin_to_boost_i }
+  - share_rx: { node: ifin1, share: fin_to_boost_i }
+  - share_rx: { node: ifin2, share: fin_to_boost_i }
+  - share_rx: { node: i_mech, share: mech_to_boost_i }
+  - share_rx: { node: s2_fc, share: upper_to_boost }
+  - share_rx: { node: i_mon, share: mon_to_boost_i }
+  - share_rx: { node: i_pwr, share: pwr_to_boost_i }
+  - alarms: boost_fc_i_alarms
+  - machine: flight
+  - block: Fresh
+    name: PadLink
+    bind:
+      Within: CommsTimeout
+      Count: rx.pad1.pad_to_boost.count
+      Time: rx.pad1.pad_to_boost.time
+      Fresh: comms.pad
+  - block: Fresh
+    name: GncLink
+    bind:
+      Within: CommsTimeout
+      Count: rx.i_gnc.boost_gnc_to_fc_i.count
+      Time: rx.i_gnc.boost_gnc_to_fc_i.time
+      Fresh: comms.gnc
+  - block: All
+    name: EnginesReady
+    bind:
+      Flags: [im1.engine.ready, im2.engine.ready, im3.engine.ready, im4.engine.ready, im5.engine.ready, im6.engine.ready, im7.engine.ready, im8.engine.ready, im9.engine.ready]
+      Result: health.engines_ready
+  - block: All
+    name: ThrustOk
+    bind:
+      Flags: [im1.chamber.ok, im2.chamber.ok, im3.chamber.ok, im4.chamber.ok, im5.chamber.ok, im6.chamber.ok, im7.chamber.ok, im8.chamber.ok, im9.chamber.ok]
+      Result: health.thrust_ok
+  - share_tx: { node: pad1, share: boost_to_pad_i }
+  - share_tx: { node: i_gnc, share: boost_fc_to_gnc_i }
+  - share_tx: { node: im1, share: boost_to_merlin_i }
+  - share_tx: { node: im2, share: boost_to_merlin_i }
+  - share_tx: { node: im3, share: boost_to_merlin_i }
+  - share_tx: { node: im4, share: boost_to_merlin_i }
+  - share_tx: { node: im5, share: boost_to_merlin_i }
+  - share_tx: { node: im6, share: boost_to_merlin_i }
+  - share_tx: { node: im7, share: boost_to_merlin_i }
+  - share_tx: { node: im8, share: boost_to_merlin_i }
+  - share_tx: { node: im9, share: boost_to_merlin_i }
+  - share_tx: { node: ifin1, share: boost_to_fin_i }
+  - share_tx: { node: ifin2, share: boost_to_fin_i }
+  - share_tx: { node: i_mech, share: boost_to_mech_i }
+  - share_tx: { node: s2_fc, share: boost_to_upper_i }
+  - block: Fresh
+    name: MonLink
+    bind:
+      Within: CommsTimeout
+      Count: rx.i_mon.mon_to_boost_i.count
+      Time: rx.i_mon.mon_to_boost_i.time
+      Fresh: comms.mon
+  - block: Fresh
+    name: PwrLink
+    bind:
+      Within: CommsTimeout
+      Count: rx.i_pwr.pwr_to_boost_i.count
+      Time: rx.i_pwr.pwr_to_boost_i.time
+      Fresh: comms.pwr
+  - block: Drops
+    name: MonDrops
+    bind:
+      Connected: rx.i_mon.mon_to_boost_i.connected
+      Count: link.mon.drops
+  - block: Drops
+    name: PwrDrops
+    bind:
+      Connected: rx.i_pwr.pwr_to_boost_i.connected
+      Count: link.pwr.drops
+  - block: Drops
+    name: GncDrops
+    bind:
+      Connected: rx.i_gnc.boost_gnc_to_fc_i.connected
+      Count: link.gnc.drops
+  - block: Drops
+    name: EngineDrops
+    bind:
+      Connected: rx.im1.merlin_to_boost_i.connected
+      Count: link.im1.drops
+  - block: Drops
+    name: PadDrops
+    bind:
+      Connected: rx.pad1.pad_to_boost.connected
+      Count: link.pad.drops
+  - share_tx: { node: i_mon, share: boost_to_mon_i }
+  - share_tx: { node: i_pwr, share: boost_to_pwr_i }
+  - share_tx: { node: i_rec, share: boost_to_rec_i }
+  - telemetry: boost_fc_i_telemetry

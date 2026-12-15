@@ -1,0 +1,9 @@
+name: boost_to_pwr_c
+imports:
+  - boost_fc_c_node
+period: 20_000_000
+devices:
+  - { name: flight.current_state, type: boost_fc_c.flight_State }
+  - { name: flight.engines.center, type: bool }
+  - { name: flight.engines.inner, type: bool }
+  - { name: flight.engines.outer, type: bool }

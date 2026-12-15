@@ -1,0 +1,169 @@
+name: pad
+imports:
+  - falcon_const
+period: 10_000_000
+dispatch:
+  - block: Cycle
+    bind:
+      Period: period
+  - commands: pad_commands
+  - share_rx: { node: a_fc, share: boost_to_pad_a }
+  - share_rx: { node: b_fc, share: boost_to_pad_b }
+  - share_rx: { node: c_fc, share: boost_to_pad_c }
+  - share_rx: { node: d_fc, share: boost_to_pad_d }
+  - share_rx: { node: e_fc, share: boost_to_pad_e }
+  - share_rx: { node: f_fc, share: boost_to_pad_f }
+  - share_rx: { node: g_fc, share: boost_to_pad_g }
+  - share_rx: { node: h_fc, share: boost_to_pad_h }
+  - share_rx: { node: i_fc, share: boost_to_pad_i }
+  - share_rx: { node: j_fc, share: boost_to_pad_j }
+  - share_rx: { node: k_fc, share: boost_to_pad_k }
+  - share_rx: { node: l_fc, share: boost_to_pad_l }
+  - share_rx: { node: a_afts, share: afts_to_pad }
+  - share_rx: { node: b_afts, share: afts_to_pad }
+  - share_rx: { node: c_afts, share: afts_to_pad }
+  - share_rx: { node: d_afts, share: afts_to_pad }
+  - share_rx: { node: e_afts, share: afts_to_pad }
+  - share_rx: { node: f_afts, share: afts_to_pad }
+  - share_rx: { node: g_afts, share: afts_to_pad }
+  - share_rx: { node: h_afts, share: afts_to_pad }
+  - share_rx: { node: i_afts, share: afts_to_pad }
+  - share_rx: { node: j_afts, share: afts_to_pad }
+  - share_rx: { node: k_afts, share: afts_to_pad }
+  - share_rx: { node: l_afts, share: afts_to_pad }
+  - share_rx: { node: s2_afts, share: afts_to_pad }
+  - machine: countdown
+  - block: PadRead
+  - block: Fresh
+    name: FcLink_a
+    bind:
+      Within: CommsTimeout
+      Count: rx.a_fc.boost_to_pad_a.count
+      Time: rx.a_fc.boost_to_pad_a.time
+      Fresh: comms.a_fc
+  - block: Fresh
+    name: FcLink_b
+    bind:
+      Within: CommsTimeout
+      Count: rx.b_fc.boost_to_pad_b.count
+      Time: rx.b_fc.boost_to_pad_b.time
+      Fresh: comms.b_fc
+  - block: Fresh
+    name: FcLink_c
+    bind:
+      Within: CommsTimeout
+      Count: rx.c_fc.boost_to_pad_c.count
+      Time: rx.c_fc.boost_to_pad_c.time
+      Fresh: comms.c_fc
+  - block: Fresh
+    name: FcLink_d
+    bind:
+      Within: CommsTimeout
+      Count: rx.d_fc.boost_to_pad_d.count
+      Time: rx.d_fc.boost_to_pad_d.time
+      Fresh: comms.d_fc
+  - block: Fresh
+    name: FcLink_e
+    bind:
+      Within: CommsTimeout
+      Count: rx.e_fc.boost_to_pad_e.count
+      Time: rx.e_fc.boost_to_pad_e.time
+      Fresh: comms.e_fc
+  - block: Fresh
+    name: FcLink_f
+    bind:
+      Within: CommsTimeout
+      Count: rx.f_fc.boost_to_pad_f.count
+      Time: rx.f_fc.boost_to_pad_f.time
+      Fresh: comms.f_fc
+  - block: Fresh
+    name: FcLink_g
+    bind:
+      Within: CommsTimeout
+      Count: rx.g_fc.boost_to_pad_g.count
+      Time: rx.g_fc.boost_to_pad_g.time
+      Fresh: comms.g_fc
+  - block: Fresh
+    name: FcLink_h
+    bind:
+      Within: CommsTimeout
+      Count: rx.h_fc.boost_to_pad_h.count
+      Time: rx.h_fc.boost_to_pad_h.time
+      Fresh: comms.h_fc
+  - block: Fresh
+    name: FcLink_i
+    bind:
+      Within: CommsTimeout
+      Count: rx.i_fc.boost_to_pad_i.count
+      Time: rx.i_fc.boost_to_pad_i.time
+      Fresh: comms.i_fc
+  - block: Fresh
+    name: FcLink_j
+    bind:
+      Within: CommsTimeout
+      Count: rx.j_fc.boost_to_pad_j.count
+      Time: rx.j_fc.boost_to_pad_j.time
+      Fresh: comms.j_fc
+  - block: Fresh
+    name: FcLink_k
+    bind:
+      Within: CommsTimeout
+      Count: rx.k_fc.boost_to_pad_k.count
+      Time: rx.k_fc.boost_to_pad_k.time
+      Fresh: comms.k_fc
+  - block: Fresh
+    name: FcLink_l
+    bind:
+      Within: CommsTimeout
+      Count: rx.l_fc.boost_to_pad_l.count
+      Time: rx.l_fc.boost_to_pad_l.time
+      Fresh: comms.l_fc
+  - block: All
+    name: FcLinks
+    bind:
+      Flags: [comms.a_fc, comms.b_fc, comms.c_fc, comms.d_fc, comms.e_fc, comms.f_fc, comms.g_fc, comms.h_fc, comms.i_fc, comms.j_fc, comms.k_fc, comms.l_fc]
+      Result: comms.fc
+  - block: All
+    name: CoresReady
+    bind:
+      Flags: [a_fc.flight.ready, b_fc.flight.ready, c_fc.flight.ready, d_fc.flight.ready, e_fc.flight.ready, f_fc.flight.ready, g_fc.flight.ready, h_fc.flight.ready, i_fc.flight.ready, j_fc.flight.ready, k_fc.flight.ready, l_fc.flight.ready]
+      Result: health.cores_ready
+  - block: All
+    name: ThrustOk
+    bind:
+      Flags: [a_fc.health.thrust_ok, b_fc.health.thrust_ok, c_fc.health.thrust_ok, d_fc.health.thrust_ok, e_fc.health.thrust_ok, f_fc.health.thrust_ok, g_fc.health.thrust_ok, h_fc.health.thrust_ok, i_fc.health.thrust_ok, j_fc.health.thrust_ok, k_fc.health.thrust_ok, l_fc.health.thrust_ok]
+      Result: health.thrust_ok
+  - block: All
+    name: AftsArmed
+    bind:
+      Flags: [a_afts.afts.armed, b_afts.afts.armed, c_afts.afts.armed, d_afts.afts.armed, e_afts.afts.armed, f_afts.afts.armed, g_afts.afts.armed, h_afts.afts.armed, i_afts.afts.armed, j_afts.afts.armed, k_afts.afts.armed, l_afts.afts.armed, s2_afts.afts.armed]
+      Result: health.afts_armed
+  - block: PadWrite
+    bind:
+      Release: countdown.release
+  - share_tx: { node: a_fc, share: pad_to_boost }
+  - share_tx: { node: b_fc, share: pad_to_boost }
+  - share_tx: { node: c_fc, share: pad_to_boost }
+  - share_tx: { node: d_fc, share: pad_to_boost }
+  - share_tx: { node: e_fc, share: pad_to_boost }
+  - share_tx: { node: f_fc, share: pad_to_boost }
+  - share_tx: { node: g_fc, share: pad_to_boost }
+  - share_tx: { node: h_fc, share: pad_to_boost }
+  - share_tx: { node: i_fc, share: pad_to_boost }
+  - share_tx: { node: j_fc, share: pad_to_boost }
+  - share_tx: { node: k_fc, share: pad_to_boost }
+  - share_tx: { node: l_fc, share: pad_to_boost }
+  - share_tx: { node: a_afts, share: pad_to_afts }
+  - share_tx: { node: b_afts, share: pad_to_afts }
+  - share_tx: { node: c_afts, share: pad_to_afts }
+  - share_tx: { node: d_afts, share: pad_to_afts }
+  - share_tx: { node: e_afts, share: pad_to_afts }
+  - share_tx: { node: f_afts, share: pad_to_afts }
+  - share_tx: { node: g_afts, share: pad_to_afts }
+  - share_tx: { node: h_afts, share: pad_to_afts }
+  - share_tx: { node: i_afts, share: pad_to_afts }
+  - share_tx: { node: j_afts, share: pad_to_afts }
+  - share_tx: { node: k_afts, share: pad_to_afts }
+  - share_tx: { node: l_afts, share: pad_to_afts }
+  - share_tx: { node: s2_afts, share: pad_to_afts }
+  - telemetry: pad_telemetry

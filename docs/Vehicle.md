@@ -101,7 +101,7 @@ There is one Python file in `tools/gen/` for each kind of YAML file, named for t
 
 ## Implementation
 
-The repository holds two vehicles, each a folder with its own manifest. `src_demo`, namespace `demo`, is a small rocket of six nodes. `src_falcon`, namespace `falcon`, which this page's examples come from, is a Falcon 9 scaled to fly in a sixth of the time: twelve kinds of node, twenty-two physical nodes.
+The repository holds two vehicles, each a folder with its own manifest. `src_demo`, namespace `demo`, is a small rocket of six nodes. `src_falcon`, namespace `falcon`, which this page's examples come from, is a Falcon 9 scaled to fly in a sixth of the time: twelve kinds of node, twenty-two physical nodes. A third folder, `src_stress`, is that Falcon 9 grown to twelve booster cores, 234 physical nodes, which no script builds or flies.
 
 | Node | Physical nodes | What it does |
 |---|---|---|

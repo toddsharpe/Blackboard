@@ -1,0 +1,22 @@
+name: boost_rec_log
+imports:
+  - services_svc
+  - falcon_const
+  - boost_rec_b_node
+period: 200_000_000
+phase: 100_000_000
+gates:
+  - record.active
+service: telem_general
+devices:
+  - { name: CycleTime, type: i64 }
+  - { name: log.frames, type: u32 }
+  - { name: b_fc.health.thrust_ok, type: bool }
+  - { name: b_fc.link.mon.drops, type: u32 }
+  - { name: b_mon.mon.pressure, type: "f32[9]" }
+  - { name: b_mon.mon.age, type: "i64[9]" }
+  - { name: b_mon.mon.mean, type: f32 }
+  - { name: b_mon.mon.oldest, type: i64 }
+  - { name: b_pwr.bus.load, type: f32 }
+  - { name: b_pwr.bat.charge, type: f32 }
+  - { name: b_pwr.bat.voltage, type: f32 }

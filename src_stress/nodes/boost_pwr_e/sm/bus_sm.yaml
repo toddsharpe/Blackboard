@@ -1,0 +1,29 @@
+name: bus
+outputs:
+  - { name: internal, type: bool }
+triggers:
+  - name: start
+    command: START
+    when_1:
+      - e_fc.flight.current_state == Startup
+      - e_fc.flight.current_state == Ascent
+  - name: stop
+    command: STOP
+    when_all:
+      - e_fc.flight.current_state == Landed
+states:
+  - name: Ground
+    transitions: { START: Internal }
+    sequence:
+      - { time: 0, set: { internal: false } }
+  - name: Internal
+    transitions: { STOP: Safing }
+    sequence:
+      - { time: 0, set: { internal: true } }
+  - name: Safing
+    transitions: { SETTLED: Safed }
+    sequence:
+      - { time: 200_000_000, timeout: SETTLED }
+  - name: Safed
+    sequence:
+      - { time: 0, set: { internal: false } }

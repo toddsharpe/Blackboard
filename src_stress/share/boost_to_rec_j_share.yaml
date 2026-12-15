@@ -1,0 +1,9 @@
+name: boost_to_rec_j
+imports:
+  - boost_fc_j_node
+period: 100_000_000
+devices:
+  - { name: flight.current_state, type: boost_fc_j.flight_State }
+  - { name: health.thrust_ok, type: bool }
+  - { name: health.engines_ready, type: bool }
+  - { name: link.mon.drops, type: u32 }

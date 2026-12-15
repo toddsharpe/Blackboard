@@ -1,0 +1,14 @@
+name: boost_mon_g_alarms
+imports:
+  - falcon_const
+alarms:
+  - name: engine_stale
+    when_all:
+      - { value1: mon.oldest, op: gt, value2: StaleLimit, persistence: 2 }
+  - name: fc_link_lost
+    when_all:
+      - { value1: comms.fc, op: eq, value2: false, persistence: 4 }
+  - name: late_cycle
+    when_1:
+      - { value1: Latency, op: gt, value2: period / 2, persistence: 1 }
+      - { value1: SkippedCycles, op: gt, value2: 0, persistence: 1 }

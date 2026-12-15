@@ -1,0 +1,4 @@
+name: pwr_to_bms
+period: 20_000_000
+devices:
+  - { name: bus.load, type: f32 }

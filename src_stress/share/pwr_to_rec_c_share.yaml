@@ -1,0 +1,8 @@
+name: pwr_to_rec_c
+period: 100_000_000
+gates:
+  - bus.internal
+devices:
+  - { name: bus.load, type: f32 }
+  - { name: bat.charge, type: f32 }
+  - { name: bat.voltage, type: f32 }

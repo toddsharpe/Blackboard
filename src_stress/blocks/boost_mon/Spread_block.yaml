@@ -1,0 +1,8 @@
+# The least, the greatest and the mean of an array's values.
+name: Spread
+inputs:
+  - { name: Values, type: "f32[9]" }
+outputs:
+  - { name: Min, type: f32 }
+  - { name: Max, type: f32 }
+  - { name: Mean, type: f32 }

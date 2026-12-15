@@ -1,0 +1,34 @@
+name: boost_rec_f
+imports:
+  - falcon_const
+period: 100_000_000
+dispatch:
+  - block: Cycle
+    bind:
+      Period: period
+  - commands: boost_rec_f_commands
+  - share_rx: { node: f_fc, share: boost_to_rec_f }
+  - share_rx: { node: f_mon, share: mon_to_rec_f }
+  - share_rx: { node: f_pwr, share: pwr_to_rec_f }
+  - alarms: boost_rec_f_alarms
+  - machine: record
+  - block: Tally
+    bind:
+      Active: record.active
+      Frames: log.frames
+  - block: Fresh
+    name: MonLink
+    bind:
+      Within: CommsTimeout
+      Count: rx.f_mon.mon_to_rec_f.count
+      Time: rx.f_mon.mon_to_rec_f.time
+      Fresh: comms.mon
+  - block: Fresh
+    name: PwrLink
+    bind:
+      Within: CommsTimeout
+      Count: rx.f_pwr.pwr_to_rec_f.count
+      Time: rx.f_pwr.pwr_to_rec_f.time
+      Fresh: comms.pwr
+  - telemetry: boost_rec_f_telemetry
+  - telemetry: boost_rec_log

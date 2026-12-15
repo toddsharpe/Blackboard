@@ -1,0 +1,4 @@
+name: fin_l_commands
+imports:
+  - services_svc
+service: cmd_fin_l

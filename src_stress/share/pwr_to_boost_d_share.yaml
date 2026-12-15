@@ -1,0 +1,11 @@
+name: pwr_to_boost_d
+imports:
+  - boost_pwr_d_node
+period: 40_000_000
+phase: 20_000_000
+devices:
+  - { name: bus.current_state, type: boost_pwr_d.bus_State }
+  - { name: bus.internal, type: bool }
+  - { name: bus.load, type: f32 }
+  - { name: bat.charge, type: f32 }
+  - { name: bat.voltage, type: f32 }

@@ -1,0 +1,9 @@
+name: boost_to_pad_i
+imports:
+  - boost_fc_i_node
+period: 10_000_000
+devices:
+  - { name: flight.current_state, type: boost_fc_i.flight_State }
+  - { name: flight.ready, type: bool }
+  - { name: health.thrust_ok, type: bool }
+  - { name: s2_fc.flight.ready, type: bool }

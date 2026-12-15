@@ -1,0 +1,6 @@
+# Gathers the values it reads into an array, with zero where it reads none.
+name: Gather
+inputs:
+  - { name: In, type: "f32[]" }
+outputs:
+  - { name: Out, type: "f32[9]" }

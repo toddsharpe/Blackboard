@@ -1,0 +1,12 @@
+# A battery: the charge its load has left it, as a part of its capacity, and its voltage.
+name: Battery
+params:
+  - { name: Period, type: i64 }
+  - { name: Capacity, type: f32 }
+inputs:
+  - { name: Load, type: f32 }
+outputs:
+  - { name: Charge, type: f32 }
+  - { name: Voltage, type: f32 }
+state:
+  - { name: Used, type: f32 }

@@ -1,0 +1,7 @@
+name: boost_to_upper_d
+imports:
+  - boost_fc_d_node
+period: 10_000_000
+devices:
+  - { name: flight.current_state, type: boost_fc_d.flight_State }
+  - { name: d_mech.sense.separated, type: bool }

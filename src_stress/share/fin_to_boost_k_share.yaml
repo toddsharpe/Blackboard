@@ -1,0 +1,8 @@
+name: fin_to_boost_k
+imports:
+  - fin_k_node
+period: 10_000_000
+devices:
+  - { name: fins.current_state, type: fin_k.fins_State }
+  - { name: fin.position, type: "f32[2]" }
+  - { name: fin.deployed, type: bool }

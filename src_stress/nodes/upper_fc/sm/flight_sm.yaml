@@ -1,0 +1,73 @@
+name: flight
+outputs:
+  - { name: ready, type: bool }
+  - { name: engine.run, type: bool }
+  - { name: fairing.separate, type: bool }
+triggers:
+  - name: ready
+    command: READY
+    when_all:
+      - health.engines_ready == true
+      - comms.gnc == true
+  - name: not_ready
+    command: NOTREADY
+    when_1:
+      - health.engines_ready == false
+      - comms.gnc == false
+  - name: liftoff
+    command: LIFTOFF
+    when_all:
+      - a_fc.flight.current_state == Ascent
+      - b_fc.flight.current_state == Ascent
+      - c_fc.flight.current_state == Ascent
+      - d_fc.flight.current_state == Ascent
+      - e_fc.flight.current_state == Ascent
+      - f_fc.flight.current_state == Ascent
+      - g_fc.flight.current_state == Ascent
+      - h_fc.flight.current_state == Ascent
+      - i_fc.flight.current_state == Ascent
+      - j_fc.flight.current_state == Ascent
+      - k_fc.flight.current_state == Ascent
+      - l_fc.flight.current_state == Ascent
+  - name: separated
+    command: SEPARATED
+    when_all:
+      - health.cores_gone == true
+  - name: seco
+    command: SECO
+    when_all:
+      - s2_gnc.guide.seco == true
+states:
+  - name: Init
+    transitions: { GO: Standby }
+    sequence:
+      - { time: 0, timeout: GO }
+  - name: Standby
+    transitions: { READY: Ready }
+    sequence:
+      - { time: 0, set: { ready: false, engine.run: false, fairing.separate: false } }
+  - name: Ready
+    transitions: { LIFTOFF: Ascent, NOTREADY: Standby }
+    sequence:
+      - { time: 0, set: { ready: true } }
+  - name: Ascent
+    transitions: { SEPARATED: Coast }
+    sequence:
+      - { time: 0, set: { ready: false } }
+  - name: Coast
+    transitions: { START: Burn }
+    sequence:
+      - { time: 2_000_000_000, timeout: START }
+  - name: Burn
+    phase: Burn
+    transitions: { SECO: Orbit }
+    sequence:
+      - { time: 0, set: { engine.run: true } }
+      - { time: 8_000_000_000, set: { fairing.separate: true } }
+      - { time: 70_000_000_000, timeout: SECO }
+  - name: Orbit
+    sequence:
+      - { time: 0, set: { engine.run: false } }
+phases:
+  Burn:
+    - burn

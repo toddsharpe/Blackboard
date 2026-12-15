@@ -1,0 +1,4 @@
+name: boost_rec_k_commands
+imports:
+  - services_svc
+service: cmd_boost_rec_k

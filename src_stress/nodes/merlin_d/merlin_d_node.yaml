@@ -1,0 +1,40 @@
+name: merlin_d
+imports:
+  - falcon_const
+period: 10_000_000
+dispatch:
+  - block: Cycle
+    bind:
+      Period: period
+  - commands: merlin_d_commands
+  - share_rx: { node: d_fc, share: boost_to_merlin_d }
+  - machine: engine
+  - block: EngineRead
+  - block: Pick
+    name: RunCommand
+    types:
+      T: bool
+    bind:
+      In: d_fc.flight.engines.outer
+      Out: cmd.run
+  - block: Above
+    name: Lit
+    bind:
+      Threshold: LitPressure
+      Value: chamber.pressure
+      Result: chamber.lit
+  - block: Above
+    name: ThrustOk
+    bind:
+      Threshold: OkPressure
+      Value: chamber.pressure
+      Result: chamber.ok
+  - block: EngineWrite
+    bind:
+      Valve: engine.valve
+      Igniter: engine.igniter
+      Throttle: d_fc.d_gnc.guide.throttle
+      Gimbal: d_fc.d_gnc.ctrl.gimbal
+  - share_tx: { node: d_fc, share: merlin_to_boost_d }
+  - share_tx: { node: d_mon, share: merlin_to_mon_d }
+  - telemetry: merlin_d_telemetry

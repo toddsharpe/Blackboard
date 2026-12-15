@@ -1,0 +1,5 @@
+name: bms_to_pwr
+period: 20_000_000
+devices:
+  - { name: bat.charge, type: f32 }
+  - { name: bat.voltage, type: f32 }

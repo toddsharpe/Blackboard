@@ -85,6 +85,18 @@ ok      the upper stage is in orbit: 1306.36 m/s at 4556.71 m, 212.29 kg left
 falcon passed
 ```
 
+A third folder, [src_stress/](src_stress), is that Falcon 9 grown about ten times over, kept to build when something
+is to be tried at size: the booster again for each of twelve cores, an upper-stage engine for each, and three more
+computers a core, which bring what the Falcon 9 has none of: nodes at 20, 50 and 100 ms beside the 10 ms ones, a task,
+arrays in shares, and frames with a phase or a gate. That is 234 nodes of 103 kinds, each its own program. Its YAML is
+not Control's, and no script builds or flies it:
+
+```
+python3 tools/gen/vehicle2cpp.py src_stress/falcon9_manifest.yaml build/stress/gen --namespace stress
+mkdir -p build/stress/exe
+basename -s .cpp build/stress/gen/*.cpp | xargs -P "$(nproc)" -I{} g++ -std=c++20 -fno-exceptions -fno-rtti -O1 -I. -Isrc -Ibuild/stress/gen build/stress/gen/{}.cpp src/core/*.cpp -o build/stress/exe/{}
+```
+
 ## Invoking vehicle2cpp
 
 `vehicle2cpp.py` reads a vehicle's manifest and everything the manifest reaches, each file at the path its kind and
@@ -515,6 +527,7 @@ See [docs/](docs) for a page on each part: the [vehicle](docs/Vehicle.md), a [no
 | [src_falcon/](src_falcon) | the Falcon 9: its manifest, services, `imports/`, shared `share/`, `sm/` and `blocks/`, each block's code beside its file |
 | [src_falcon/nodes/](src_falcon/nodes) | a folder per node: its node file, and its own blocks, with their code, commands, alarms, machines and telemetry |
 | [src_falcon/boards/](src_falcon/boards) | each kind of board, what its node reads and drives, and the link every one of them has to the sim |
+| [src_stress/](src_stress) | the Falcon 9 grown to twelve booster cores, 234 nodes, laid out as `src_falcon` is and built by hand |
 | [tools/gen/](tools/gen) | the generator, in Python: a converter per kind of YAML file, `node2cpp.py` and `vehicle2cpp.py` |
 | [tools/](tools) | `command.py` and `listen.py` |
 | [test.sh](test.sh), [demo.sh](demo.sh), [falcon.sh](falcon.sh) | the tests, and each vehicle's build and flight: the generator first, then an exe per node the manifest lists, into `build/<name>/exe` |

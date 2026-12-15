@@ -1,0 +1,109 @@
+name: pad_telemetry
+imports:
+  - services_svc
+  - falcon_const
+  - pad_node
+  - boost_fc_a_node
+  - boost_fc_b_node
+  - boost_fc_c_node
+  - boost_fc_d_node
+  - boost_fc_e_node
+  - boost_fc_f_node
+  - boost_fc_g_node
+  - boost_fc_h_node
+  - boost_fc_i_node
+  - boost_fc_j_node
+  - boost_fc_k_node
+  - boost_fc_l_node
+  - afts_node
+period: TelemetryPeriod
+service: telem_general
+devices:
+  - { name: countdown.current_state, type: pad.countdown_State }
+  - { name: a_fc.flight.current_state, type: boost_fc_a.flight_State }
+  - { name: b_fc.flight.current_state, type: boost_fc_b.flight_State }
+  - { name: c_fc.flight.current_state, type: boost_fc_c.flight_State }
+  - { name: d_fc.flight.current_state, type: boost_fc_d.flight_State }
+  - { name: e_fc.flight.current_state, type: boost_fc_e.flight_State }
+  - { name: f_fc.flight.current_state, type: boost_fc_f.flight_State }
+  - { name: g_fc.flight.current_state, type: boost_fc_g.flight_State }
+  - { name: h_fc.flight.current_state, type: boost_fc_h.flight_State }
+  - { name: i_fc.flight.current_state, type: boost_fc_i.flight_State }
+  - { name: j_fc.flight.current_state, type: boost_fc_j.flight_State }
+  - { name: k_fc.flight.current_state, type: boost_fc_k.flight_State }
+  - { name: l_fc.flight.current_state, type: boost_fc_l.flight_State }
+  - { name: a_afts.afts.current_state, type: afts.afts_State }
+  - { name: b_afts.afts.current_state, type: afts.afts_State }
+  - { name: c_afts.afts.current_state, type: afts.afts_State }
+  - { name: d_afts.afts.current_state, type: afts.afts_State }
+  - { name: e_afts.afts.current_state, type: afts.afts_State }
+  - { name: f_afts.afts.current_state, type: afts.afts_State }
+  - { name: g_afts.afts.current_state, type: afts.afts_State }
+  - { name: h_afts.afts.current_state, type: afts.afts_State }
+  - { name: i_afts.afts.current_state, type: afts.afts_State }
+  - { name: j_afts.afts.current_state, type: afts.afts_State }
+  - { name: k_afts.afts.current_state, type: afts.afts_State }
+  - { name: l_afts.afts.current_state, type: afts.afts_State }
+  - { name: s2_afts.afts.current_state, type: afts.afts_State }
+  - { name: CycleTime, type: i64 }
+  - { name: CycleTime_ctrl, type: i64 }
+  - { name: CycleTime_operator, type: i64 }
+  - { name: SkippedCycles, type: u32 }
+  - { name: SkippedCycles_ctrl, type: u32 }
+  - { name: SkippedCycles_operator, type: u32 }
+  - { name: Latency, type: i64 }
+  - { name: Latency_ctrl, type: i64 }
+  - { name: Latency_operator, type: i64 }
+  - { name: a_fc.flight.ready, type: bool }
+  - { name: b_fc.flight.ready, type: bool }
+  - { name: c_fc.flight.ready, type: bool }
+  - { name: d_fc.flight.ready, type: bool }
+  - { name: e_fc.flight.ready, type: bool }
+  - { name: f_fc.flight.ready, type: bool }
+  - { name: g_fc.flight.ready, type: bool }
+  - { name: h_fc.flight.ready, type: bool }
+  - { name: i_fc.flight.ready, type: bool }
+  - { name: j_fc.flight.ready, type: bool }
+  - { name: k_fc.flight.ready, type: bool }
+  - { name: l_fc.flight.ready, type: bool }
+  - { name: a_fc.health.thrust_ok, type: bool }
+  - { name: b_fc.health.thrust_ok, type: bool }
+  - { name: c_fc.health.thrust_ok, type: bool }
+  - { name: d_fc.health.thrust_ok, type: bool }
+  - { name: e_fc.health.thrust_ok, type: bool }
+  - { name: f_fc.health.thrust_ok, type: bool }
+  - { name: g_fc.health.thrust_ok, type: bool }
+  - { name: h_fc.health.thrust_ok, type: bool }
+  - { name: i_fc.health.thrust_ok, type: bool }
+  - { name: j_fc.health.thrust_ok, type: bool }
+  - { name: k_fc.health.thrust_ok, type: bool }
+  - { name: l_fc.health.thrust_ok, type: bool }
+  - { name: a_fc.s2_fc.flight.ready, type: bool }
+  - { name: cmd.start, type: bool }
+  - { name: clamps.open, type: bool }
+  - { name: clamps.open_ctrl, type: bool }
+  - { name: clamps.open_operator, type: bool }
+  - { name: clamps.open_override, type: bool }
+  - { name: comms.fc, type: bool }
+  - { name: comms.fc_ctrl, type: bool }
+  - { name: comms.fc_operator, type: bool }
+  - { name: comms.fc_override, type: bool }
+  - { name: health.cores_ready, type: bool }
+  - { name: health.cores_ready_ctrl, type: bool }
+  - { name: health.cores_ready_operator, type: bool }
+  - { name: health.cores_ready_override, type: bool }
+  - { name: health.thrust_ok, type: bool }
+  - { name: health.thrust_ok_ctrl, type: bool }
+  - { name: health.thrust_ok_operator, type: bool }
+  - { name: health.thrust_ok_override, type: bool }
+  - { name: health.afts_armed, type: bool }
+  - { name: health.afts_armed_ctrl, type: bool }
+  - { name: health.afts_armed_operator, type: bool }
+  - { name: health.afts_armed_override, type: bool }
+  - { name: countdown.release, type: bool }
+  - { name: countdown.release_ctrl, type: bool }
+  - { name: countdown.release_operator, type: bool }
+  - { name: countdown.release_override, type: bool }
+  - { name: CycleTime_override, type: bool }
+  - { name: SkippedCycles_override, type: bool }
+  - { name: Latency_override, type: bool }

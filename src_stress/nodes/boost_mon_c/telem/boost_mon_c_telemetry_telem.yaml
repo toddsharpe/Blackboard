@@ -1,0 +1,72 @@
+name: boost_mon_c_telemetry
+imports:
+  - services_svc
+  - falcon_const
+  - boost_mon_c_node
+period: TelemetryPeriod
+service: telem_general
+devices:
+  - { name: watch.current_state, type: boost_mon_c.watch_State }
+  - { name: CycleTime, type: i64 }
+  - { name: CycleTime_ctrl, type: i64 }
+  - { name: CycleTime_operator, type: i64 }
+  - { name: SkippedCycles, type: u32 }
+  - { name: SkippedCycles_ctrl, type: u32 }
+  - { name: SkippedCycles_operator, type: u32 }
+  - { name: Latency, type: i64 }
+  - { name: Latency_ctrl, type: i64 }
+  - { name: Latency_operator, type: i64 }
+  - { name: mon.pressure, type: "f32[9]" }
+  - { name: mon.age, type: "i64[9]" }
+  - { name: mon.oldest, type: i64 }
+  - { name: mon.oldest_ctrl, type: i64 }
+  - { name: mon.oldest_operator, type: i64 }
+  - { name: mon.oldest_override, type: bool }
+  - { name: mon.min, type: f32 }
+  - { name: mon.min_ctrl, type: f32 }
+  - { name: mon.min_operator, type: f32 }
+  - { name: mon.min_override, type: bool }
+  - { name: mon.max, type: f32 }
+  - { name: mon.max_ctrl, type: f32 }
+  - { name: mon.max_operator, type: f32 }
+  - { name: mon.max_override, type: bool }
+  - { name: mon.mean, type: f32 }
+  - { name: mon.mean_ctrl, type: f32 }
+  - { name: mon.mean_operator, type: f32 }
+  - { name: mon.mean_override, type: bool }
+  - { name: watch.active, type: bool }
+  - { name: watch.active_ctrl, type: bool }
+  - { name: watch.active_operator, type: bool }
+  - { name: watch.active_override, type: bool }
+  - { name: comms.fc, type: bool }
+  - { name: comms.fc_ctrl, type: bool }
+  - { name: comms.fc_operator, type: bool }
+  - { name: comms.fc_override, type: bool }
+  - { name: link.cm1.drops, type: u32 }
+  - { name: link.cm1.drops_ctrl, type: u32 }
+  - { name: link.cm1.drops_operator, type: u32 }
+  - { name: link.cm1.drops_override, type: bool }
+  - { name: link.fc.drops, type: u32 }
+  - { name: link.fc.drops_ctrl, type: u32 }
+  - { name: link.fc.drops_operator, type: u32 }
+  - { name: link.fc.drops_override, type: bool }
+  - { name: rx.cm1.merlin_to_mon_c.count, type: u32 }
+  - { name: rx.cm1.merlin_to_mon_c.connected, type: bool }
+  - { name: rx.cm2.merlin_to_mon_c.count, type: u32 }
+  - { name: rx.cm2.merlin_to_mon_c.connected, type: bool }
+  - { name: rx.cm3.merlin_to_mon_c.count, type: u32 }
+  - { name: rx.cm3.merlin_to_mon_c.connected, type: bool }
+  - { name: rx.cm4.merlin_to_mon_c.count, type: u32 }
+  - { name: rx.cm4.merlin_to_mon_c.connected, type: bool }
+  - { name: rx.cm5.merlin_to_mon_c.count, type: u32 }
+  - { name: rx.cm5.merlin_to_mon_c.connected, type: bool }
+  - { name: rx.cm6.merlin_to_mon_c.count, type: u32 }
+  - { name: rx.cm6.merlin_to_mon_c.connected, type: bool }
+  - { name: rx.cm7.merlin_to_mon_c.count, type: u32 }
+  - { name: rx.cm7.merlin_to_mon_c.connected, type: bool }
+  - { name: rx.cm8.merlin_to_mon_c.count, type: u32 }
+  - { name: rx.cm8.merlin_to_mon_c.connected, type: bool }
+  - { name: rx.cm9.merlin_to_mon_c.count, type: u32 }
+  - { name: rx.cm9.merlin_to_mon_c.connected, type: bool }
+  - { name: rx.c_fc.boost_to_mon_c.count, type: u32 }
+  - { name: rx.rejected, type: u32 }
