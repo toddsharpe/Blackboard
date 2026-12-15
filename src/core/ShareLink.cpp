@@ -50,11 +50,14 @@ bool ShareLink::Receiver::init(const char* const service, const share_spec_t& sp
 
 ShareLink::taken_t ShareLink::Receiver::take(uint8_t* const buffer)
 {
-	//Nothing else can arrive through shared memory, so the newest frame there is the share's.
+	//Only the newest frame waits in shared memory. It is the share's unless another build of the sender wrote it.
 	if (shared.is_open())
 	{
 		if (!shared.take())
 			return { nullptr, 0, 0 };
+
+		if (!share_header_t::matches(shared.front(), spec))
+			return { nullptr, 0, 1 };
 
 		return { shared.front(), share_header_t::stamp(shared.front()), 0 };
 	}

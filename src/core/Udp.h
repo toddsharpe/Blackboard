@@ -19,6 +19,9 @@ namespace Udp
 		uint16_t port;
 	};
 
+	//The most bytes a datagram carries: what its length field counts to, less the IP and UDP headers.
+	constexpr size_t max_size = 65507;
+
 	inline bool is_multicast(const in_addr address)
 	{
 		return (ntohl(address.s_addr) >> 28) == 0xE;

@@ -4,7 +4,7 @@ A blackboard is a program's state as named, typed values, a device each, which i
 one comes two ways: [`src/core_rt`](src/core_rt), where devices are added as the program runs, and
 [`src/core_s`](src/core_s), where the set of devices is fixed as the program compiles and a name that isn't there
 does not compile. On the static one runs a whole vehicle: its nodes described in YAML, Control's model unchanged, and
-[`tools/gen`](tools/gen) turns each node into one program. The generator checks nothing. The compiler does, so a
+[`tools/gen`](tools/gen) turns each node into one program. The generator checks little. The compiler does, so a
 misspelt device or two nodes disagreeing on a type fails the build. Every frame is Control's, so a node built here
 and a node built by Control fly together.
 
@@ -130,8 +130,9 @@ There is one Python file in `tools/gen/` for each kind of YAML file, named for t
 It assembles and translates. It gathers the devices a node's entries write, which become the node's blackboard, and
 writes each entry as a template given the names, types and values the model's files give. Whether those fit together
 is for the compiler to say: every class a node is built from refuses, with a `static_assert`, a device that isn't on
-the blackboard or isn't the type it is used as. The generator stops only for what it can't read, such as a file that
-isn't there.
+the blackboard or isn't the type it is used as. The generator stops for what it can't read, such as a file that
+isn't there, and for the few mistakes the compiler would pass: a device two entries write, an override that names no
+block, a `Cycle` block in a task.
 
 ## Model
 
@@ -363,7 +364,8 @@ while (true)
 	// ...
 	const nano_t time = state.get<"CycleTime">();
 	commands.dispatch(time);
-	rx_s1_fc_boost_to_merlin.dispatch(time);
+	if (static_schedule_t<period, 10'000'000, 0>::due(time))
+		rx_s1_fc_boost_to_merlin.dispatch(time);
 	machine_engine.dispatch(time);
 	watch_engine.dispatch(time);
 	mux_engine_ready.dispatch(time);
@@ -406,11 +408,14 @@ ok = ok && rx_s1_fc_boost_fc_to_gnc.init(state, Service::s1_fc_to_s1_gnc, spec_s
 // src/core/ShareLink.cpp
 ShareLink::taken_t ShareLink::Receiver::take(uint8_t* const buffer)
 {
-	//Nothing else can arrive through shared memory, so the newest frame there is the share's.
+	//Only the newest frame waits in shared memory. It is the share's unless another build of the sender wrote it.
 	if (shared.is_open())
 	{
 		if (!shared.take())
 			return { nullptr, 0, 0 };
+
+		if (!share_header_t::matches(shared.front(), spec))
+			return { nullptr, 0, 1 };
 
 		return { shared.front(), share_header_t::stamp(shared.front()), 0 };
 	}

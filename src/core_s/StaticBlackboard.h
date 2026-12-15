@@ -4,6 +4,7 @@
 #include "core/blackboard_id.h"
 #include "core_s/StaticPort.h"
 #include "core_s/static_name.h"
+#include <algorithm>
 #include <array>
 #include <cstddef>
 #include <tuple>
@@ -173,13 +174,12 @@ constexpr bool static_keys_unique()
 	};
 	(add(Keys::ids.data(), Keys::size), ...);
 
-	for (size_t i = 0; i < total; i++)
+	//Sorted, two the same stand side by side, so thousands of devices don't cost the compiler each against every other.
+	std::sort(ids, ids + total);
+	for (size_t i = 1; i < total; i++)
 	{
-		for (size_t j = i + 1; j < total; j++)
-		{
-			if (ids[i] == ids[j])
-				return false;
-		}
+		if (ids[i - 1] == ids[i])
+			return false;
 	}
 
 	return true;
@@ -237,7 +237,7 @@ template <typename T_Slot, typename T>
 template <typename... Keys>
 class StaticBlackboard
 {
-	static_assert(static_keys_unique<Keys...>(), "StaticBlackboard: two keys have the same name");
+	static_assert(static_keys_unique<Keys...>(), "StaticBlackboard: two keys have the same name, or names with the same hash");
 
 private:
 	//Where a name is: which key, and which of its values when the key is an array.

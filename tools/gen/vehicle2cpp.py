@@ -17,7 +17,8 @@ Writes into the output directory, each file by the converter of the files it com
 
 The vehicle is what its files share: the nodes its manifest lists, its imports' constants and types, its services and
 its machines' enums, and where each file of it is found. The converters ask it for those. They assemble and
-translate, and check nothing: whether the model fits together is for the compiler to say.
+translate: whether the model fits together is for the compiler to say. They refuse only what the compiler would pass,
+or could not explain, each where node2cpp.py says.
 """
 
 import argparse
@@ -29,7 +30,8 @@ import block2h
 import const2h
 import sm2cpp
 import svc2h
-from model import ARRAY, ENUM, VALUE, load
+import task2cpp
+from model import ARRAY, ENUM, NAME, load
 from node2cpp import Node
 
 
@@ -58,15 +60,17 @@ class Vehicle:
         self.services_file = self.root / "svc" / "services_svc.yaml"
         self.services = {service["name"]: service for service in load(self.services_file)["services"]}
 
-        # Each kind of node, and the enums of each of its machines.
+        # Each kind of node, and the enums of each of its machines. A task's machines are the task's own.
         self.kinds = {}
         self.enums = {}
         for kind in dict.fromkeys(entry["node"] for entry in self.entries):
             node = load(self.root / "nodes" / kind / f"{kind}_node.yaml")
             self.kinds[kind] = node
-            for item in node["dispatch"]:
-                if "machine" in item:
-                    self.enums.update(sm2cpp.enums(kind, item["machine"], sm2cpp.read(self, kind, item["machine"])))
+            dispatches = [(kind, node["dispatch"])] + [(task, task2cpp.read(self, kind, task)["dispatch"]) for task in node.get("tasks", [])]
+            for owner, dispatch in dispatches:
+                for item in dispatch:
+                    if "machine" in item:
+                        self.enums.update(sm2cpp.enums(owner, item["machine"], sm2cpp.read(self, kind, item["machine"])))
 
     def shared(self, service):
         """Whether a service goes through shared memory, not a socket."""
@@ -92,8 +96,9 @@ class Vehicle:
         return re.sub(r"(?<![\w.:])[A-Za-z_]\w*", lambda found: f"Constant::{found.group(0)}" if found.group(0) in self.constants else found.group(0), text)
 
     def is_value(self, text):
-        """Whether what an input is bound to is a value and not a device: a number, true or false, or a constant."""
-        return isinstance(text, str) and (bool(VALUE.match(text.strip())) or text.strip() in self.constants)
+        """Whether what an input is bound to is a value and not a device: a constant, true or false, or anything that
+        isn't written as a name, which is a number or an expression of them."""
+        return isinstance(text, str) and (text.strip() in self.constants or text.strip() in ("true", "false") or not NAME.match(text.strip()))
 
     def resolve(self, text):
         """A type as a type code and a count: 1 for a scalar, N for an array, None for a list. A type the model

@@ -7,6 +7,9 @@ puts nothing on its blackboard: it must find there what the share names.
 Both ends carry the share's spec, which marks a frame as this share's: the sender's name and the schema Control writes
 for the share's devices, its hash in every frame and its text a fragment at a time.
 
+Both ends work once in the share's period, whatever the cycles of their nodes: the sender at the share's phase, the
+receiver at the period's start. The receiver reads two frames at most, so a service carries one share.
+
 A node and its task exchange devices only through shares, which keep their names unchanged.
 """
 
@@ -22,6 +25,14 @@ def share(node, name):
     file = load(node.vehicle.find(node.kind, "share", f"{name}_share.yaml"))
     link = f"_{file['link']}" if "link" in file else ""
     return file, link
+
+
+def alone(node, service, name):
+    """Notes the share that goes through a service, which carries no other: a receiver reads two frames a period, its
+    share's and one more for the two ends' clocks, and another share's frames would be among them."""
+    if service in node.shares:
+        sys.exit(f"{node.name}: {node.shares[service]} and {name} both go through {service}, and a service carries one share: name a link in one of them")
+    node.shares[service] = name
 
 
 def schema(vehicle, devices):
@@ -91,23 +102,24 @@ def share_rx(node, item):
     else:
         sender, prefix = item["node"], f"{item['node']}."
 
-    # What it receives is its to write, so each goes on the blackboard, with the receipt. Only a socket can bring a
-    # frame that isn't the share's, so only then is there a count of them.
+    # What it receives is its to write, so each goes on the blackboard, with the receipt and the node's count of the
+    # frames that weren't what they were taken for.
     devices = []
     for device in file["devices"]:
         devices += node.add(prefix + device["name"], device["type"])
     service = f"{sender}_to_{node.name}{link}"
-    receipt = [f"rx.{sender}.{name}.{field}" for field in ("count", "time", "stamp", "connected")]
+    alone(node, service, name)
+    receipt =[f"rx.{sender}.{name}.{field}" for field in ("count", "time", "stamp", "connected")]
     node.add(receipt[0], "u32")
     node.add(receipt[1], "i64")
     node.add(receipt[2], "i64")
     node.add(receipt[3], "bool")
-    if not node.vehicle.shared(service):
-        receipt.append("rx.rejected")
-        node.add("rx.rejected", "u32")
+    receipt.append("rx.rejected")
+    node.add("rx.rejected", "u32", shared=True)
 
     named, _ = spec(node, sender, name, file)
     variable = f"rx_{identifier(sender)}_{identifier(name)}"
+    node.includes.add("core_s/StaticSchedule.h")
     node.includes.add("core_s/StaticShareReceiver.h")
     node.objects.append(
         f"//share_rx: {name} from {sender}\n"
@@ -116,7 +128,7 @@ def share_rx(node, item):
         f"{node.keys(devices)}> {variable};"
     )
     node.inits.append(f"{variable}.init(state, Service::{service}, {named}, {cpp(file['period'])})")
-    node.runs.append(f"{variable}.dispatch(time);")
+    node.runs.append(f"if (static_schedule_t<period, {cpp(file['period'])}, 0>::due(time))\n\t{variable}.dispatch(time);")
 
 
 def sender(node, variable, comment, file, devices, service, frame, kind):
@@ -126,6 +138,7 @@ def sender(node, variable, comment, file, devices, service, frame, kind):
         due += " && static_gates_t<" + ", ".join(f'"{gate}"' for gate in file["gates"]) + ">::open(state)"
     named, facts = spec(node, node.name, frame, file)
 
+    node.includes.add("core_s/StaticSchedule.h")
     node.includes.add("core_s/StaticShareSender.h")
     node.objects.append(f"//{comment}\nstatic StaticShareSender<State,\n{node.keys(devices)}> {variable};")
     node.inits.append(f"{variable}.init(state, Service::{service}, {named}, {cpp(file['period'])})")
@@ -147,4 +160,6 @@ def share_tx(node, item):
     # Who takes it: a task's node, or whichever node or task the entry names.
     receiver = node.parent.name if node.parent else item["node"]
     variable = f"tx_{identifier(receiver)}_{identifier(name)}"
-    sender(node, variable, f"share_tx: {name} to {receiver}", file, devices, f"{node.name}_to_{receiver}{link}", name, "share")
+    service = f"{node.name}_to_{receiver}{link}"
+    alone(node, service, name)
+    sender(node, variable, f"share_tx: {name} to {receiver}", file, devices, service, name, "share")

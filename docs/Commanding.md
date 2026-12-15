@@ -37,11 +37,13 @@ A command is 32 bytes, the frame Control's operators send. All integers are litt
 2. A frame that is not a command adds one to `rx.rejected`.
 3. A command for another node is ignored. Nodes of one kind share a service, so each sees the others' commands.
 4. A command whose hash is one of the node's devices, and whose type code is that device's, sets the device and adds one to `rx.commands.valid`.
-5. Any other command adds one to `rx.commands.invalid`: an unknown hash, another type, or a float that is not a number.
+5. Any other command adds one to `rx.commands.invalid`: an unknown hash, another type, a float that is not a number, or a number an enum's device has no member for.
 
 A command sets its device once. The device keeps that value until another command, or the node's own code, changes it.
 
-A command finds its device on the blackboard itself, by the hash of its name, so it can set any device the node has, not only the ones its command set lists. Control takes only the commands a node declares, and checks an enum's value against its members; neither is done here.
+A command finds its device on the blackboard itself, by the hash of its name, so it can set any device the node has, not only the ones its command set lists. Control takes only the commands a node declares; that is not done here.
+
+A state, a command and a phase are each a `u32` on the blackboard, which would take any number. So the receiver is given each device that holds an enum with how many members the enum has, and refuses a number past them, as Control does: a machine commanded to a state it doesn't have would never leave it.
 
 ### Operator overrides
 
@@ -88,7 +90,7 @@ dispatch:
   - commands: pad_commands
 ```
 
-Every node's commands are taken by one class, `StaticCmdReceiver` in `src/core_s/StaticCmdReceiver.h`. What the generator writes for a node is the command's device and the receiver's counts, as keys of the blackboard, and one object, given the node's commands service and its own name:
+Every node's commands are taken by one class, `StaticCmdReceiver` in `src/core_s/StaticCmdReceiver.h`. What the generator writes for a node is the command's device and the receiver's counts, as keys of the blackboard, and one object, given the node's commands service, its own name and its enum devices:
 
 ```cpp
 // build/falcon/gen/pad1.cpp
@@ -102,13 +104,22 @@ struct State : StaticBlackboard<
 
 //commands: pad_commands
 static StaticCmdReceiver<State, "rx.commands.valid", "rx.commands.invalid", "rx.rejected"> commands;
+//Each enum device, with how many values it has.
+static constexpr static_limit_t command_limits[] =
+{
+	{ blackboard_id("s1_fc.flight.current_state"), 12 },
+	// ...
+	{ blackboard_id("countdown.current_state"), 7 },
+	{ blackboard_id("countdown.previous_state"), 7 },
+	{ blackboard_id("countdown.pending"), 9 },
+};
 
-ok = ok && commands.init(state, Service::cmd_pad, "pad1");
+ok = ok && commands.init(state, Service::cmd_pad, "pad1", command_limits, std::size(command_limits));
 
 commands.dispatch(time);
 ```
 
-There is no table of commands. The receiver takes each frame apart and asks the blackboard to set the device of that hash as that type:
+There is no table of commands. The receiver takes each frame apart and asks the blackboard to set the device of that hash as that type, unless `within` finds the device is an enum's and the number past its members:
 
 ```cpp
 // src/core_s/StaticCmdReceiver.h
@@ -131,7 +142,7 @@ void take(const uint8_t* const buffer, const size_t length)
 	const uint8_t type = buffer[20];
 	const TypeCode type_code = static_cast<TypeCode>(type);
 	const frame_value_t value = { buffer + 24 };
-	count(type <= static_cast<uint8_t>(TypeCode::f64) && value.is_number(type_code) && set(type_code, device, value));
+	count(type <= static_cast<uint8_t>(TypeCode::f64) && value.is_number(type_code) && within(type_code, device, value) && set(type_code, device, value));
 }
 ```
 

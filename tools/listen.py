@@ -51,7 +51,7 @@ def main():
     taken = 0
     while not arguments.frames or taken < arguments.frames:
         try:
-            data = receiver.recv(2048)
+            data = receiver.recv(65535)
         except socket.timeout:
             sys.exit(f"no {arguments.frame} from {arguments.sender} in {arguments.timeout} s")
         if len(data) != frame["size"] or data[0] != 0 or data[1:8] != node or data[20:36] != digest:

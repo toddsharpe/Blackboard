@@ -58,7 +58,7 @@ The sender does three things:
 
 ### Splitting
 
-Control splits a telemetry too big for one frame into sections. Nothing is split here: a telemetry is one frame, one datagram. The largest of the two vehicles is the sim's, 334 bytes.
+Control splits a telemetry too big for one frame into sections. Nothing is split here: a telemetry is one frame, one datagram, and a node whose frame is more than a datagram carries, 65,507 bytes, does not compile. The largest of the two vehicles is the sim's, 334 bytes.
 
 ### Overridden devices
 

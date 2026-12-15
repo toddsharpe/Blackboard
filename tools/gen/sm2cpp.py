@@ -1,9 +1,9 @@
 """Turns a state machine's file, <machine>_sm.yaml, into its enums and its tables.
 
-The enums are the machine's states, commands and phases, numbered as Control numbers them, in a namespace of the kind
-of node that runs the machine: enums.h holds every machine's. The tables are the machine's triggers, transitions and
-steps, with the class that runs them, in the node's program. States, commands and phases are written there by name,
-for the compiler to find in the enums.
+The enums are the machine's states, commands and phases, numbered as Control numbers them, in a namespace of whose
+the machine is, the kind of node that runs it or the task: enums.h holds every machine's. The tables are the machine's
+triggers, transitions and steps, with the class that runs them, in the node's program. States, commands and phases are
+written there by name, for the compiler to find in the enums.
 
 A machine's own devices go on the node's blackboard: where it is, its command buffer, its phase flags and its outputs.
 An output is a value an operator may override on a node that takes commands: see node2cpp.py. A block a phase names
@@ -23,16 +23,24 @@ def read(vehicle, kind, name):
     return load(vehicle.find(kind, "sm", f"{name}_sm.yaml"))
 
 
-def enums(kind, name, file):
-    """A machine's enums, each by its name in the model: its states, its commands and, when it has phases, those."""
-    found = {f"{kind}.{name}_State": [state["name"] for state in file.get("states", [])]}
+def enums(owner, name, file):
+    """A machine's enums, each by its name in the model: its states, its commands and, when it has phases, those.
+    The owner is whose machine it is: a kind of node, or a task."""
+    states = file.get("states", [])
+    found = {f"{owner}.{name}_State": [state["name"] for state in states]}
 
-    # Commands: none, then each trigger's, then each timeout's, in the order first written.
-    raised = [trigger["command"] for trigger in file.get("triggers", [])]
-    raised += [step["timeout"] for state in file.get("states", []) for step in state.get("sequence", []) if "timeout" in step]
-    found[f"{kind}.{name}_Command"] = list(dict.fromkeys(["NoCmd"] + raised))
+    # Commands: none, then each trigger's, then each timeout's, in the order the states' transitions first name them.
+    # A timeout no state moves on comes last. A command nothing raises is no member, so a transition on one does not
+    # compile.
+    triggered = [trigger["command"] for trigger in file.get("triggers", [])]
+    timeouts = [step["timeout"] for state in states for step in state.get("sequence", []) if "timeout" in step]
+    moved_on = [command for state in states for command in state.get("transitions") or {} if command in timeouts]
+    found[f"{owner}.{name}_Command"] = list(dict.fromkeys(["NoCmd"] + triggered + moved_on + timeouts))
+
+    # Phases: none, then each the machine has, in the order its states are first in them. One no state is in comes last.
     if "phases" in file:
-        found[f"{kind}.{name}_Phase"] = ["None"] + list(file["phases"])
+        entered = [state["phase"] for state in states if state.get("phase") in file["phases"]]
+        found[f"{owner}.{name}_Phase"] = list(dict.fromkeys(["None"] + entered + list(file["phases"])))
     return found
 
 
@@ -40,8 +48,8 @@ def header(vehicle):
     """enums.h: the enums of every machine of every kind of node."""
     declared = []
     for name, members in vehicle.enums.items():
-        kind, machine, suffix = ENUM.match(name).groups()
-        declared.append(f"namespace {kind}\n{{\n\tenum class {machine}_{suffix} : uint32_t\n\t{{\n" + ",\n".join(f"\t\t{member}" for member in members) + "\n\t};\n}\n")
+        owner, machine, suffix = ENUM.match(name).groups()
+        declared.append(f"namespace {owner}\n{{\n\tenum class {machine}_{suffix} : uint32_t\n\t{{\n" + ",\n".join(f"\t\t{member}" for member in members) + "\n\t};\n}\n")
     return f"#pragma once\n\n//Generated from each node's state machines by {Path(__file__).name}. Do not edit.\n\n#include <cstdint>\n\n" + "\n".join(declared)
 
 
@@ -55,13 +63,13 @@ def devices(node, name):
     """Puts a machine's own devices on the blackboard: where it is, its command buffer, its phase flags and its
     outputs."""
     file = read(node.vehicle, node.kind, name)
-    node.add(f"{name}.current_state", f"{node.kind}.{name}_State")
-    node.add(f"{name}.previous_state", f"{node.kind}.{name}_State")
-    node.add(f"{name}.pending", f"{node.kind}.{name}_Command")
+    node.add(f"{name}.current_state", f"{node.owner}.{name}_State")
+    node.add(f"{name}.previous_state", f"{node.owner}.{name}_State")
+    node.add(f"{name}.pending", f"{node.owner}.{name}_Command")
     node.add(f"{name}.tick", "u32")
     node.add(f"{name}.state_entry_time", "i64")
     if "phases" in file:
-        node.add(f"{name}.current_phase", f"{node.kind}.{name}_Phase")
+        node.add(f"{name}.current_phase", f"{node.owner}.{name}_Phase")
         for names in file["phases"].values():
             for enabled in names:
                 node.add(f"{name}.enabled.{enabled}", "bool")
@@ -73,7 +81,7 @@ def machine(node, name, written):
     """A machine's tables and the class that runs them, as the object, init and run code of its entry, with the Mux
     of each output it writes."""
     file = read(node.vehicle, node.kind, name)
-    enum = f"{node.kind}::{name}"
+    enum = f"{node.owner}::{name}"
 
     triggers = []
     for trigger in file.get("triggers", []):
@@ -103,7 +111,8 @@ def machine(node, name, written):
             timeout = f"uint32_t({enum}_Command::{step['timeout']})" if "timeout" in step else "0"
             steps.append(f"\t{{ {here}, {tick}, " + (f"[](State& b) {{{sets} }}" if sets else "nullptr") + f", {timeout} }},")
 
-    # The phase devices: which phase each state is in, and each flag true in the phases that name it.
+    # The phase devices: which phase each state is in, and each flag true in the phases that name it. A state the
+    # machine doesn't have is in no phase.
     phase = "nullptr"
     tables = ""
     if "phases" in file:
@@ -115,7 +124,7 @@ def machine(node, name, written):
             flags += f'\t\tb.set<"{name}.enabled.{enabled}">({during});\n'
         phase = (
             "[](State& b, const uint32_t state)\n\t{\n"
-            f"\t\tconst uint32_t phase = {name}_phases[state];\n"
+            f"\t\tconst uint32_t phase = state < std::size({name}_phases) ? {name}_phases[state] : uint32_t({enum}_Phase::None);\n"
             f'\t\tb.set<"{name}.current_phase">(phase);\n'
             f"{flags}\t}}"
         )
@@ -128,7 +137,7 @@ def machine(node, name, written):
     trigger_table, trigger_use = table("static_trigger_t<State>", triggers, f"{name}_triggers")
     transition_table, transition_use = table("static_transition_t", transitions, f"{name}_transitions")
     step_table, step_use = table("static_step_t<State>", steps, f"{name}_steps")
-    names = ", ".join(f'"{state}"' for state in node.vehicle.enums[f"{node.kind}.{name}_State"])
+    names = ", ".join(f'"{state}"' for state in node.vehicle.enums[f"{node.owner}.{name}_State"])
     node.includes.update(["core_s/StaticStateMachine.h", "core_s/StaticWatch.h"])
     objects = (
         f"//machine: {name}\n"

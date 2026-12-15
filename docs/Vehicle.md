@@ -47,7 +47,7 @@ Every file in `imports/` is read, and its `constants` and `types` are the vehicl
 
 ### What vehicle2cpp does
 
-It assembles and translates, and checks nothing.
+It assembles and translates, and leaves to the compiler whatever the compiler can say.
 
 1. It reads the manifest: the vehicle's name and its physical nodes.
 2. It reads every import, for the constants and types, and the services.
@@ -55,20 +55,28 @@ It assembles and translates, and checks nothing.
 4. For each physical node, `node2cpp.py` gathers the devices the node's entries write, which become its blackboard, and turns each entry of the dispatch into code, by the converter of the file the entry names. A node's tasks are made the same way.
 5. It writes each node's program, each block's tokens, the three headers every node includes, and a description of the vehicle for the tools.
 
-It stops for three things only: a file that isn't there, a dispatch entry it can't read, and a share that packs its bools, which is not written here. Everything else is left to the compiler. Each class a node is built from refuses, with a `static_assert`, what doesn't fit:
+It stops for what it can't read or write: a file that isn't there, a dispatch entry it can't read, and a share that packs its bools, which is not written here. It refuses four mistakes the compiler would pass, or could not explain:
+
+- a device two entries of a node write, which would hold whichever wrote last: `fc1: health.motors_healthy is written by block MotorsHealthy and by block MotorsCheck`;
+- an `overrides:` entry that names no block of its node, which would change nothing;
+- two shares through one service, where a receiver would read the other's frames for its own: `fc1: fc_to_pad and fc_radio both go through fc1_to_pad1, and a service carries one share: name a link in one of them`;
+- a `Cycle` block in a task, which has no cycle of its own.
+
+Everything else is left to the compiler. Each class a node is built from refuses, with a `static_assert`, what doesn't fit:
 
 | A mistake in the model | What refuses it |
 |---|---|
 | a share or telemetry names a device no entry writes, or as another type | `StaticShareSender: a device isn't on the blackboard as this type` |
 | a block's input is bound to a device that isn't there | `StaticBlackboard: no key with this name` |
 | a block's input is bound to a device of another type | `StaticBlackboard: a port is bound to a key of another type` |
-| two entries write one device as two types | `StaticBlackboard: two keys have the same name` |
-| a period that isn't a whole number of the node's cycles | `StaticShareSender: a frame's period isn't a whole number of the node's cycles` |
+| two devices' names have the same hash | `StaticBlackboard: two keys have the same name, or names with the same hash` |
+| a frame bigger than a datagram | `StaticShareSender: a frame is more than a datagram carries` |
+| a period that isn't a whole number of the node's cycles, the sender's or the receiver's | `StaticSchedule: a frame's period isn't a whole number of the node's cycles` |
 | a step's time that isn't a whole number of cycles | `StaticStateMachine: a step's time isn't a whole number of the node's cycles` |
 | an alarm compares a bool by `gt` | `StaticAlarms: a bool or an enum compares only by eq or ne` |
 | a state, command, constant or service nobody declares | the compiler's own error for an undeclared name |
 
-Some of what Control checks is not checked anywhere here: that both ends of a share list it, that a field has one writer, and that a share stands after the blocks that write it.
+Some of what Control checks is not checked anywhere here: that both ends of a share list it, and that a share stands after the blocks that write it.
 
 ### One converter per kind of file
 

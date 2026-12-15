@@ -13,10 +13,14 @@ lists them. Each kind of entry is turned into code by the converter of the file 
 
 and a task of the node by task2cpp.py.
 
-It assembles and translates, and checks nothing. It gathers the devices the node's entries write, which become the
-node's blackboard, and writes each entry as a template instantiated with the names, types and values the model's
-files give. Whether those fit together is for the compiler to say: every class a node is built from refuses a device
-that isn't on the blackboard or isn't the type it is used as.
+It assembles and translates. It gathers the devices the node's entries write, which become the node's blackboard, and
+writes each entry as a template instantiated with the names, types and values the model's files give. Whether those
+fit together is for the compiler to say: every class a node is built from refuses a device that isn't on the
+blackboard or isn't the type it is used as.
+
+It refuses only what the compiler would pass, or could not explain: a device two entries write, which would be
+whichever wrote last; a manifest's override that names no block of the node, which would change nothing; and a Cycle
+block in a task, which has no cycle of its own.
 
 What goes on a node's blackboard: what its blocks write, the commands it takes, the shares it receives with their
 receipts, its alarms and its machines. A share it sends, a telemetry, a gate and a block's input put nothing there;
@@ -27,7 +31,8 @@ telemetry and commands reach them.
 A block is run when a header of its name sits beside its file, Fresh.h beside Fresh_block.yaml: a class template that
 takes the blackboard and four structs, its params, inputs, outputs and state. Each entry that runs the block fills
 the four in from its params and binds. An input's port is to a const value, so a block can read through it and not
-write. An input bound to a number, to true or false, or to a constant is no device at all: it reads as that value.
+write. An input bound to a constant, to true or false, or to anything that isn't written as a name, a number or an
+expression such as -GimbalLimit, is no device at all: it reads as that value.
 The header is included by its path from the folder that holds the vehicle's folder. A block's file is in the node's
 blocks folder or the vehicle's, or in any folder under one of them. A block written for any type names the type by a
 letter, and each entry gives the letter a type.
@@ -41,10 +46,10 @@ after the writer: X is X_operator while X_override is true, and X_ctrl otherwise
 import sys
 from pathlib import Path
 
+import commands2cpp
 import sm2cpp
 import task2cpp
 from alarms2cpp import alarms
-from commands2cpp import commands
 from model import ARRAY, DEVICE, TYPES, cpp, identifier, key, literal, load
 from share2cpp import share_rx, share_tx
 from telem2cpp import telemetry
@@ -61,6 +66,7 @@ class Node:
         self.file = file
         self.overrides = overrides or {}
         self.parent = parent  # the node a task belongs to
+        self.owner = name if parent else kind  # whose its machines' enums are: a task's are its own
         self.tasks = [] if parent else [Node(vehicle, kind, task, task2cpp.read(vehicle, kind, task), parent=self) for task in file.get("tasks", [])]
         self.overridable = any("commands" in item for item in self.file["dispatch"])
         self.command_service = None
@@ -75,8 +81,11 @@ class Node:
         self.runs = []      # statements of one cycle
         self.frames = []
         self.specs = set()
+        self.shares = {}    # service -> the share that goes through it
         self.written_as = {}  # a value an operator may override -> the device its writer writes
         self.pending = []     # the values written since the last entry's Muxes were made
+        self.writers = {}     # name -> the entry that writes it
+        self.writing = None   # the entry whose devices are being gathered: its place in the dispatch and its title
 
         # A block a machine's phase names runs only while that phase's flag is true.
         self.gated = {}
@@ -84,30 +93,68 @@ class Node:
             if "machine" in item:
                 self.gated.update(sm2cpp.gates(vehicle, self.kind, item["machine"]))
 
-        # An alarm's values and a machine's take the type of the device they meet, which a later entry may write. So
-        # their code waits until every entry's devices are gathered: the alarms' first, as a machine may read them.
+        # An alarm's values and a machine's take the type of the device they meet, which a later entry may write, and
+        # the commands are told every device that holds an enum. So their code waits until every entry's devices are
+        # gathered: the alarms' first, as a machine may read them, and the commands' last.
         later = []
-        for item in self.file["dispatch"]:
-            if "alarms" in item or "machine" in item:
+        for place, item in enumerate(self.file["dispatch"]):
+            self.writing = (place, self.title(item))
+            if "alarms" in item or "machine" in item or "commands" in item:
                 if "machine" in item:
                     sm2cpp.devices(self, item["machine"])
-                later.append((len(self.runs), len(self.objects), len(self.inits), item, self.take()))
+                if "commands" in item:
+                    commands2cpp.devices(self, item["commands"])
+                later.append((len(self.runs), len(self.objects), len(self.inits), place, item, self.take()))
             else:
                 self.entry(item)
-        code = {index: alarms(self, item["alarms"]) for index, (_, _, _, item, _) in enumerate(later) if "alarms" in item}
-        code.update({index: sm2cpp.machine(self, item["machine"], written) for index, (_, _, _, item, written) in enumerate(later) if "machine" in item})
+
+        code = {}
+        converters = {
+            "alarms": lambda name, written: alarms(self, name),
+            "machine": lambda name, written: sm2cpp.machine(self, name, written),
+            "commands": lambda name, written: commands2cpp.commands(self, name),
+        }
+        for kind, convert in converters.items():
+            for index, (_, _, _, place, item, written) in enumerate(later):
+                if kind in item:
+                    self.writing = (place, self.title(item))
+                    code[index] = convert(item[kind], written)
         for index in reversed(range(len(later))):
-            run, obj, init, _, _ = later[index]
+            run, obj, init, _, _, _ = later[index]
             self.objects.insert(obj, code[index][0])
             self.inits.insert(init, code[index][1])
             self.runs.insert(run, code[index][2])
 
+        # An override that names nothing of the node would change nothing and say nothing. An alarms file's name is
+        # let by, as a Control manifest may name one: see docs/Alarms.md.
+        named = {item.get("name", item.get("block")) for item in self.file["dispatch"] if "block" in item}
+        named |= {item["alarms"] for item in self.file["dispatch"] if "alarms" in item}
+        in_tasks = {item.get("name", item.get("block")) for task in self.tasks for item in task.file["dispatch"] if "block" in item}
+        for override in self.overrides:
+            if override in named:
+                continue
+            if override in in_tasks:
+                sys.exit(f"{self.name}: the manifest overrides {override}, a block of a task: a manifest reaches only a node's own blocks")
+            sys.exit(f"{self.name}: the manifest overrides {override}, and a {self.kind} has no block of that name")
+
+    @staticmethod
+    def title(item):
+        """What an entry of the dispatch is called where it is named to whoever wrote the model."""
+        if "block" in item:
+            return f"block {item.get('name', item['block'])}"
+        if "share_rx" in item:
+            return f"share_rx {item['share_rx'].get('share')} from {item['share_rx'].get('node')}"
+        for kind in ("commands", "alarms", "machine"):
+            if kind in item:
+                return f"{kind} {item[kind]}"
+        return str(item)
+
     def leave_out(self, text):
         self.vehicle.left_out.append(f"{self.name}: {text}")
 
-    def add(self, name, type_text, value=None):
-        """Puts a device on the blackboard, or an array of them, for whatever writes it. Returns each device's name and
-        type code."""
+    def add(self, name, type_text, value=None, shared=False):
+        """Puts a device on the blackboard, or an array of them, for the entry that writes it. Returns each device's
+        name and type code. One entry writes a device, but for a count that several add to, which is shared."""
         enum = type_text.strip()
         while enum in self.vehicle.types:
             enum = self.vehicle.types[enum]
@@ -119,6 +166,9 @@ class Node:
             if (entry[0], entry[1], entry[3]) not in [(known[0], known[1], known[3]) for known in self.board]:
                 self.board.append(entry)
         for device, type_code in expanded:
+            first = self.writers.setdefault(device, self.writing)
+            if first[0] != self.writing[0] and not shared:
+                sys.exit(f"{self.name}: {device} is written by {first[1]} and by {self.writing[1]}")
             if (device, type_code) not in [(known, code) for known, code, _ in self.state]:
                 self.state.append((device, type_code, value))
             self.types.setdefault(device, type_code)
@@ -197,11 +247,10 @@ class Node:
         return literal(written, self.types[device]) if device in self.types else written
 
     def entry(self, item):
-        """One entry of the dispatch, by the converter of the file it names. Alarms and machines come later."""
+        """One entry of the dispatch, by the converter of the file it names. Alarms, machines and commands come
+        later."""
         if "block" in item:
             self.block(item)
-        elif "commands" in item:
-            commands(self, item["commands"])
         elif "share_rx" in item:
             share_rx(self, item["share_rx"])
         elif "share_tx" in item:
@@ -216,6 +265,8 @@ class Node:
         and binds, and the block's class made of them."""
         block = item["block"]
         instance = item.get("name", block)
+        if block == "Cycle" and self.parent:
+            sys.exit(f"{self.parent.name}: task {self.name} has a Cycle block, and a task has no cycle of its own: its node runs it, and gives each pass its time")
         bind = {**item.get("bind", {}), **self.overrides.get(instance, {})}
         path = self.vehicle.find_block(self.kind, block)
         file = load(path)
@@ -328,12 +379,21 @@ class Node:
             f"{objects}\n"
         )
 
+    @staticmethod
+    def passes(task):
+        """A task's part of its node's cycle, written into the node's main: nothing but that loop says when a task runs."""
+        return (
+            f"\t\t//{task} runs on its own period: a pass at each multiple of it that falls in this cycle, with that time.\n"
+            f"\t\tfor (nano_t pass = (time + {task}::period - 1) / {task}::period * {task}::period; pass < time + period; pass += {task}::period)\n"
+            f"\t\t\t{task}::dispatch(pass);"
+        )
+
     def code(self):
         """The node's program."""
         includes = "\n".join(f'#include "{include}"' for include in sorted(self.includes.union(*(task.includes for task in self.tasks))))
         tasks = "".join(f"\n{task2cpp.code(task)}" for task in self.tasks)
         inits = "\n".join([f"\tok = ok && {init};" for init in self.inits] + [f"\tok = ok && {identifier(task.name)}::init();" for task in self.tasks])
-        runs = "\n".join(["\t\t" + line for run in self.runs for line in run.split("\n")] + [f"\t\t{identifier(task.name)}::dispatch(time);" for task in self.tasks])
+        runs = "\n".join(["\t\t" + line for run in self.runs for line in run.split("\n")] + [self.passes(identifier(task.name)) for task in self.tasks])
         return (
             f"//Generated from {self.kind}_node.yaml by {Path(__file__).name}. Do not edit.\n"
             f"//\n"
